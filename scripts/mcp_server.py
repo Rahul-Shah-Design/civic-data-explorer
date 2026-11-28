@@ -14,7 +14,9 @@ sys.path.insert(0, HERE)
 import search as S
 from mcp.server.mcpserver import MCPServer
 
-DB_PATH = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'index', 'search.db')
+DB_PATH = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else os.path.join(HERE, '..', 'index', 'search.db')
+# --keyword-only: plain keyword search over the same catalog (a stand-in for a basic catalog MCP, used in evals)
+MODE = 'keyword' if '--keyword-only' in sys.argv else 'hybrid'
 db = S.open_db(DB_PATH)
 _model = None
 
@@ -91,7 +93,9 @@ def search_datasets(query: str, state: str | None = None, level: str | None = No
         return json.dumps({'error': 'unknown level %r' % level, 'valid_levels': LEVELS})
     years = (year_from or 1900, year_to or 2026) if (year_from or year_to) else None
     ov = {'state': state.upper() if state else None, 'geo': level, 'years': years}
-    p, hits, hidden, inside = S.search(db, query, max(1, min(limit, 20)), 'hybrid', model(), ov)
+    p, hits, hidden, inside = S.search(db, query, max(1, min(limit, 20)), MODE, model() if MODE != 'keyword' else None, ov)
+    if MODE == 'keyword':
+        inside = []
     res = {
         'understood': {k: v for k, v in {'state': p['state'], 'level': p['geo'], 'years': p['years'],
                                           'wants_map_data': p['map'] or None}.items() if v},

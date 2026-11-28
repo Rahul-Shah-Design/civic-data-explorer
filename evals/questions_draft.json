@@ -7,7 +7,10 @@
    {
     "id": "dg:motor-vehicle-collisions-crashes",
     "title": "Motor Vehicle Collisions - Crashes",
-    "publisher": "City of New York"
+    "publisher": "City of New York",
+    "url": "https://data.cityofnewyork.us/d/h9gi-nx95",
+    "socrata_id": "h9gi-nx95",
+    "slug": "motor-vehicle-collisions-crashes"
    }
   ]
  },
@@ -19,7 +22,10 @@
    {
     "id": "dg:dohmh-new-york-city-restaurant-inspection-results",
     "title": "DOHMH New York City Restaurant Inspection Results",
-    "publisher": "City of New York"
+    "publisher": "City of New York",
+    "url": "https://data.cityofnewyork.us/d/43nn-pn8j",
+    "socrata_id": "43nn-pn8j",
+    "slug": "dohmh-new-york-city-restaurant-inspection-results"
    }
   ]
  },
@@ -31,7 +37,10 @@
    {
     "id": "dg:311-service-requests-from-2010-to-present",
     "title": "311 Service Requests from 2020 to Present",
-    "publisher": "City of New York"
+    "publisher": "City of New York",
+    "url": "https://data.cityofnewyork.us/d/erm2-nwe9",
+    "socrata_id": "erm2-nwe9",
+    "slug": "311-service-requests-from-2010-to-present"
    }
   ]
  },
@@ -43,12 +52,18 @@
    {
     "id": "dg:2024-yellow-taxi-trip-data",
     "title": "Yellow Taxi Trip Data",
-    "publisher": "City of New York"
+    "publisher": "City of New York",
+    "url": "https://data.cityofnewyork.us/d/rwwi-khbc",
+    "socrata_id": "2upf-qytp",
+    "slug": "2024-yellow-taxi-trip-data"
    },
    {
     "id": "dg:2024-green-taxi-trip-data",
     "title": "Green Taxi Trip Data",
-    "publisher": "City of New York"
+    "publisher": "City of New York",
+    "url": "https://data.cityofnewyork.us/d/52n8-nrhw",
+    "socrata_id": "2np7-5jsg",
+    "slug": "2024-green-taxi-trip-data"
    }
   ]
  },
@@ -60,7 +75,10 @@
    {
     "id": "dg:nypd-arrest-data-year-to-date",
     "title": "NYPD Arrest Data (Year to Date)",
-    "publisher": "City of New York"
+    "publisher": "City of New York",
+    "url": "https://data.cityofnewyork.us/d/uip8-fykc",
+    "socrata_id": "uip8-fykc",
+    "slug": "nypd-arrest-data-year-to-date"
    }
   ]
  },
@@ -72,7 +90,10 @@
    {
     "id": "dg:crimes-2001-to-present",
     "title": "Crimes - 2001 to Present",
-    "publisher": "City of Chicago"
+    "publisher": "City of Chicago",
+    "url": "https://data.cityofchicago.org/d/ijzp-q8t2",
+    "socrata_id": "ijzp-q8t2",
+    "slug": "crimes-2001-to-present"
    }
   ]
  },
@@ -84,7 +105,10 @@
    {
     "id": "dg:food-inspections",
     "title": "Food Inspections",
-    "publisher": "City of Chicago"
+    "publisher": "City of Chicago",
+    "url": "https://data.cityofchicago.org/d/4ijn-s7e5",
+    "socrata_id": "4ijn-s7e5",
+    "slug": "food-inspections"
    }
   ]
  },
@@ -96,7 +120,10 @@
    {
     "id": "dg:current-employee-names-salaries-and-position-titles",
     "title": "Current Employee Names, Salaries, and Position Titles",
-    "publisher": "City of Chicago"
+    "publisher": "City of Chicago",
+    "url": "https://data.cityofchicago.org/d/xzkq-xp2w",
+    "socrata_id": "xzkq-xp2w",
+    "slug": "current-employee-names-salaries-and-position-titles"
    }
   ]
  },
@@ -108,17 +135,26 @@
    {
     "id": "dg:transportation-network-providers-trips-2025",
     "title": "Transportation Network Providers - Trips (2025-)",
-    "publisher": "City of Chicago"
+    "publisher": "City of Chicago",
+    "url": "https://data.cityofchicago.org/d/6dvr-xwnh",
+    "socrata_id": "6dvr-xwnh",
+    "slug": "transportation-network-providers-trips-2025"
    },
    {
     "id": "dg:transportation-network-providers-trips-2023-2024",
     "title": "Transportation Network Providers - Trips (2023-2024)",
-    "publisher": "City of Chicago"
+    "publisher": "City of Chicago",
+    "url": "https://data.cityofchicago.org/d/n26f-ihde",
+    "socrata_id": "n26f-ihde",
+    "slug": "transportation-network-providers-trips-2023-2024"
    },
    {
     "id": "dg:transportation-network-providers-trips-2018-2022",
     "title": "Transportation Network Providers - Trips (2018 - 2022)",
-    "publisher": "City of Chicago"
+    "publisher": "City of Chicago",
+    "url": "https://data.cityofchicago.org/d/m6dm-c72p",
+    "socrata_id": "m6dm-c72p",
+    "slug": "transportation-network-providers-trips-2018-2022"
    }
   ]
  },
@@ -130,7 +166,10 @@
    {
     "id": "dg:business-licenses",
     "title": "Business Licenses",
-    "publisher": "City of Chicago"
+    "publisher": "City of Chicago",
+    "url": "https://data.cityofchicago.org/d/r5kz-chrr",
+    "socrata_id": "r5kz-chrr",
+    "slug": "business-licenses"
    }
   ]
  },
@@ -142,12 +181,16 @@
    {
     "id": "dg:austin-animal-center-outcomes",
     "title": "Austin Animal Center Outcomes",
-    "publisher": "City of Austin"
+    "publisher": "City of Austin",
+    "url": "https://data.austintexas.gov/d/gsvs-ypi7",
+    "slug": "austin-animal-center-outcomes"
    },
    {
     "id": "dg:austin-animal-center-outcomes-10-01-2013-to-05-05-2025",
     "title": "Austin Animal Center Outcomes (10/01/2013 to 05/05/2025)",
-    "publisher": "City of Austin"
+    "publisher": "City of Austin",
+    "url": "https://data.austintexas.gov/d/9t4d-g238",
+    "slug": "austin-animal-center-outcomes-10-01-2013-to-05-05-2025"
    }
   ]
  },
@@ -159,7 +202,9 @@
    {
     "id": "dg:issued-construction-permits",
     "title": "Issued Construction Permits",
-    "publisher": "City of Austin"
+    "publisher": "City of Austin",
+    "url": "https://data.austintexas.gov/d/3syk-w9eu",
+    "slug": "issued-construction-permits"
    }
   ]
  },
@@ -171,7 +216,9 @@
    {
     "id": "dg:apartment-market-rent-prices-by-census-tract",
     "title": "Apartment Market Rent Prices by Census Tract",
-    "publisher": "City of Seattle"
+    "publisher": "City of Seattle",
+    "url": "https://data-seattlecitygis.opendata.arcgis.com/datasets/d4e6fde8b2684a4cb9d9fda25014a76c_0",
+    "slug": "apartment-market-rent-prices-by-census-tract"
    }
   ]
  },
@@ -183,7 +230,9 @@
    {
     "id": "dg:sdot-collisions-all-years",
     "title": "SDOT Collisions All Years",
-    "publisher": "City of Seattle"
+    "publisher": "City of Seattle",
+    "url": "https://data-seattlecitygis.opendata.arcgis.com/datasets/5b98ff2b96b34af5b1e774cd9ec1f202_0",
+    "slug": "sdot-collisions-all-years"
    }
   ]
  },
@@ -195,7 +244,9 @@
    {
     "id": "dg:fire-department-and-emergency-medical-services-dispatched-calls-for-service",
     "title": "Fire Department and Emergency Medical Services Dispatched Calls for Service",
-    "publisher": "City of San Francisco"
+    "publisher": "City of San Francisco",
+    "url": "https://data.sf.gov/d/nuek-vuh3",
+    "slug": "fire-department-and-emergency-medical-services-dispatched-calls-for-service"
    }
   ]
  },
@@ -207,7 +258,9 @@
    {
     "id": "dg:air-traffic-passenger-statistics",
     "title": "Air Traffic Passenger Statistics",
-    "publisher": "City of San Francisco"
+    "publisher": "City of San Francisco",
+    "url": "https://data.sf.gov/d/rkru-6vcg",
+    "slug": "air-traffic-passenger-statistics"
    }
   ]
  },
@@ -219,7 +272,9 @@
    {
     "id": "dg:employee-compensation",
     "title": "Employee Compensation",
-    "publisher": "City of San Francisco"
+    "publisher": "City of San Francisco",
+    "url": "https://data.sf.gov/d/88g8-5mnd",
+    "slug": "employee-compensation"
    }
   ]
  },
@@ -231,7 +286,9 @@
    {
     "id": "dg:police-department-incident-reports-2018-to-present",
     "title": "Police Department Incident Reports: 2018 to Present",
-    "publisher": "City of San Francisco"
+    "publisher": "City of San Francisco",
+    "url": "https://data.sf.gov/d/wg3w-h783",
+    "slug": "police-department-incident-reports-2018-to-present"
    }
   ]
  },
@@ -243,12 +300,16 @@
    {
     "id": "dg:crime-incidents-in-2026",
     "title": "Crime Incidents",
-    "publisher": "District of Columbia"
+    "publisher": "District of Columbia",
+    "url": "https://opendata.dc.gov/datasets/c92a2cee0111473985c389e7a0805ea5_41",
+    "slug": "crime-incidents-in-2026"
    },
    {
     "id": "dg:crime-incidents-in-the-last-30-days",
     "title": "Crime Incidents in the Last 30 Days",
-    "publisher": "District of Columbia"
+    "publisher": "District of Columbia",
+    "url": "https://opendata.dc.gov/datasets/dc3289eab3d2400ea49c154863312434_39",
+    "slug": "crime-incidents-in-the-last-30-days"
    }
   ]
  },
@@ -260,7 +321,9 @@
    {
     "id": "dg:find-a-vote-center-and-ballot-drop-box",
     "title": "Find a Vote Center and Ballot Drop Box",
-    "publisher": "District of Columbia"
+    "publisher": "District of Columbia",
+    "url": "https://opendata.dc.gov/apps/763576faa0b1470ca0559c377cf3b497",
+    "slug": "find-a-vote-center-and-ballot-drop-box"
    }
   ]
  },
@@ -272,17 +335,26 @@
    {
     "id": "dg:crash-reporting-drivers-data",
     "title": "Crash Reporting - Drivers Data",
-    "publisher": "Montgomery County of Maryland"
+    "publisher": "Montgomery County of Maryland",
+    "url": "https://data.montgomerycountymd.gov/d/mmzv-x632",
+    "socrata_id": "mmzv-x632",
+    "slug": "crash-reporting-drivers-data"
    },
    {
     "id": "dg:crash-reporting-incidents-data",
     "title": "Crash Reporting - Incidents Data",
-    "publisher": "Montgomery County of Maryland"
+    "publisher": "Montgomery County of Maryland",
+    "url": "https://data.montgomerycountymd.gov/d/bhju-22kf",
+    "socrata_id": "bhju-22kf",
+    "slug": "crash-reporting-incidents-data"
    },
    {
     "id": "dg:crash-reporting-non-motorists-data",
     "title": "Crash Reporting - Non-Motorists Data",
-    "publisher": "Montgomery County of Maryland"
+    "publisher": "Montgomery County of Maryland",
+    "url": "https://data.montgomerycountymd.gov/d/n7fk-dce5",
+    "socrata_id": "n7fk-dce5",
+    "slug": "crash-reporting-non-motorists-data"
    }
   ]
  },
@@ -294,7 +366,10 @@
    {
     "id": "dg:warehouse-and-retail-sales",
     "title": "Warehouse and Retail Sales",
-    "publisher": "Montgomery County of Maryland"
+    "publisher": "Montgomery County of Maryland",
+    "url": "https://data.montgomerycountymd.gov/d/v76h-r7br",
+    "socrata_id": "v76h-r7br",
+    "slug": "warehouse-and-retail-sales"
    }
   ]
  },
@@ -306,7 +381,9 @@
    {
     "id": "soc:data.colorado.gov:cpwf-cznk",
     "title": "City of Denver Traffic Accidents",
-    "publisher": "Business Intelligence Center of CO"
+    "publisher": "Business Intelligence Center of CO",
+    "url": "https://data.colorado.gov/d/cpwf-cznk",
+    "socrata_id": "cpwf-cznk"
    }
   ]
  },
@@ -318,7 +395,9 @@
    {
     "id": "dg:lakecountyparcels",
     "title": "LakeCountyParcels",
-    "publisher": "Lake County, Illinois"
+    "publisher": "Lake County, Illinois",
+    "url": "https://data-lakecountyil.opendata.arcgis.com/datasets/318e616ff0d14efe83927d8dd3bc1e12_0",
+    "slug": "lakecountyparcels"
    }
   ]
  },
@@ -330,7 +409,10 @@
    {
     "id": "dg:mta-subway-trains-delayed-beginning-2020",
     "title": "MTA Subway Trains Delayed: Beginning 2020",
-    "publisher": "State of New York"
+    "publisher": "State of New York",
+    "url": "https://data.ny.gov/d/9zbp-wz3y",
+    "socrata_id": "9zbp-wz3y",
+    "slug": "mta-subway-trains-delayed-beginning-2020"
    }
   ]
  },
@@ -342,12 +424,18 @@
    {
     "id": "dg:mta-subway-hourly-ridership-beginning-2025",
     "title": "MTA Subway Hourly Ridership: Beginning 2025",
-    "publisher": "State of New York"
+    "publisher": "State of New York",
+    "url": "https://data.ny.gov/d/5wq4-mkjj",
+    "socrata_id": "5wq4-mkjj",
+    "slug": "mta-subway-hourly-ridership-beginning-2025"
    },
    {
     "id": "dg:mta-subway-hourly-ridership-2020-2024",
     "title": "MTA Subway Hourly Ridership",
-    "publisher": "State of New York"
+    "publisher": "State of New York",
+    "url": "https://data.ny.gov/d/wujg-7c2s",
+    "socrata_id": "t69i-h2me",
+    "slug": "mta-subway-hourly-ridership-2020-2024"
    }
   ]
  },
@@ -359,7 +447,10 @@
    {
     "id": "dg:electric-vehicle-population-data",
     "title": "Electric Vehicle Population Data",
-    "publisher": "State of Washington"
+    "publisher": "State of Washington",
+    "url": "https://data.wa.gov/d/f6w7-q2d2",
+    "socrata_id": "f6w7-q2d2",
+    "slug": "electric-vehicle-population-data"
    }
   ]
  },
@@ -371,7 +462,10 @@
    {
     "id": "dg:electric-vehicle-registration-data",
     "title": "Electric Vehicle Registration Data",
-    "publisher": "State of Connecticut"
+    "publisher": "State of Connecticut",
+    "url": "https://data.ct.gov/d/y7ky-5wcz",
+    "socrata_id": "y7ky-5wcz",
+    "slug": "electric-vehicle-registration-data"
    }
   ]
  },
@@ -383,7 +477,10 @@
    {
     "id": "dg:selected-online-sport-wagering-data",
     "title": "Selected Online Sport Wagering Data",
-    "publisher": "State of Connecticut"
+    "publisher": "State of Connecticut",
+    "url": "https://data.ct.gov/d/xf6g-659c",
+    "socrata_id": "xf6g-659c",
+    "slug": "selected-online-sport-wagering-data"
    }
   ]
  },
@@ -395,7 +492,10 @@
    {
     "id": "dg:lottery-powerball-winning-numbers-beginning-2010",
     "title": "Lottery Powerball Winning Numbers: Beginning 2010",
-    "publisher": "State of New York"
+    "publisher": "State of New York",
+    "url": "https://data.ny.gov/d/d6yy-54nr",
+    "socrata_id": "d6yy-54nr",
+    "slug": "lottery-powerball-winning-numbers-beginning-2010"
    }
   ]
  },
@@ -407,22 +507,30 @@
    {
     "id": "dg:olcc-distilled-spirits-sales-liquor-store-sales",
     "title": "OLCC Distilled Spirits Sales: Liquor Store Sales",
-    "publisher": "State of Oregon"
+    "publisher": "State of Oregon",
+    "url": "https://data.oregon.gov/d/gyqr-vac8",
+    "slug": "olcc-distilled-spirits-sales-liquor-store-sales"
    },
    {
     "id": "dg:olcc-distilled-spirits-sales-revenue-distribution-summary",
     "title": "OLCC Distilled Spirits Sales: Revenue Distribution Summary",
-    "publisher": "State of Oregon"
+    "publisher": "State of Oregon",
+    "url": "https://data.oregon.gov/d/gbre-mjqa",
+    "slug": "olcc-distilled-spirits-sales-revenue-distribution-summary"
    },
    {
     "id": "dg:olcc-distilled-spirits-sales-revenue-distribution-for-cities-and-counties",
     "title": "OLCC Distilled Spirits Sales: Revenue Distribution for Cities and Counties",
-    "publisher": "State of Oregon"
+    "publisher": "State of Oregon",
+    "url": "https://data.oregon.gov/d/5dcx-deqi",
+    "slug": "olcc-distilled-spirits-sales-revenue-distribution-for-cities-and-counties"
    },
    {
     "id": "dg:olcc-distilled-spirits-sales",
     "title": "OLCC Distilled Spirits Sales",
-    "publisher": "State of Oregon"
+    "publisher": "State of Oregon",
+    "url": "https://data.oregon.gov/d/vfiu-jk3v",
+    "slug": "olcc-distilled-spirits-sales"
    }
   ]
  },
@@ -434,7 +542,9 @@
    {
     "id": "dg:olcc-cannabis-business-licenses-endorsements-61c7c",
     "title": "OLCC Cannabis Business Licenses & Endorsements",
-    "publisher": "State of Oregon"
+    "publisher": "State of Oregon",
+    "url": "https://data.oregon.gov/d/q32u-cmam",
+    "slug": "olcc-cannabis-business-licenses-endorsements-61c7c"
    }
   ]
  },
@@ -446,7 +556,9 @@
    {
     "id": "dg:california-public-schools-2024-25",
     "title": "California Public Schools",
-    "publisher": "State of California"
+    "publisher": "State of California",
+    "url": "https://catalog.data.gov/dataset/california-public-schools-2024-25",
+    "slug": "california-public-schools-2024-25"
    }
   ]
  },
@@ -458,7 +570,9 @@
    {
     "id": "dg:road-traffic-injuries",
     "title": "Road Traffic Injuries",
-    "publisher": "State of California"
+    "publisher": "State of California",
+    "url": "https://catalog.data.gov/dataset/road-traffic-injuries",
+    "slug": "road-traffic-injuries"
    }
   ]
  },
@@ -470,7 +584,10 @@
    {
     "id": "dg:report-card-assessment-data-2025-26-school-year",
     "title": "Report Card Assessment Data School",
-    "publisher": "State of Washington"
+    "publisher": "State of Washington",
+    "url": "https://data.wa.gov/d/fusr-6kv7",
+    "socrata_id": "5i5h-c5pk",
+    "slug": "report-card-assessment-data-2025-26-school-year"
    }
   ]
  },
@@ -482,7 +599,9 @@
    {
     "id": "soc:data.colorado.gov:q5vp-adf3",
     "title": "Population Projections in Colorado",
-    "publisher": "Business Intelligence Center of CO"
+    "publisher": "Business Intelligence Center of CO",
+    "url": "https://data.colorado.gov/d/q5vp-adf3",
+    "socrata_id": "q5vp-adf3"
    }
   ]
  },
@@ -494,12 +613,18 @@
    {
     "id": "dg:maryland-real-property-assessments_hidden-property-owner-names",
     "title": "Maryland Real Property Assessments_Hidden Property Owner Names",
-    "publisher": "State of Maryland"
+    "publisher": "State of Maryland",
+    "url": "https://opendata.maryland.gov/d/ed4q-f8tm",
+    "socrata_id": "ed4q-f8tm",
+    "slug": "maryland-real-property-assessments_hidden-property-owner-names"
    },
    {
     "id": "dg:maryland-real-property-assessments-fields-reference",
     "title": "Maryland Real Property Assessments: Fields Reference",
-    "publisher": "State of Maryland"
+    "publisher": "State of Maryland",
+    "url": "https://opendata.maryland.gov/d/w8th-47fz",
+    "socrata_id": "w8th-47fz",
+    "slug": "maryland-real-property-assessments-fields-reference"
    }
   ]
  },
@@ -511,12 +636,18 @@
    {
     "id": "dg:places-local-data-for-better-health-county-data-2023-release",
     "title": "PLACES: Local Data for Better Health, County Data release",
-    "publisher": "U.S. Department of Health & Human Services"
+    "publisher": "U.S. Department of Health & Human Services",
+    "url": "http://www.cdc.gov/nccdphp/dph/",
+    "socrata_id": "duw2-7jbt",
+    "slug": "places-local-data-for-better-health-county-data-2023-release"
    },
    {
     "id": "dg:places-local-data-for-better-health-census-tract-data-2024-release",
     "title": "PLACES: Local Data for Better Health, Census Tract Data release",
-    "publisher": "U.S. Department of Health & Human Services"
+    "publisher": "U.S. Department of Health & Human Services",
+    "url": "http://www.cdc.gov/nccdphp/dph/",
+    "socrata_id": "373s-ayzu",
+    "slug": "places-local-data-for-better-health-census-tract-data-2024-release"
    }
   ]
  },
@@ -528,7 +659,10 @@
    {
     "id": "dg:nchs-leading-causes-of-death-united-states",
     "title": "NCHS - Leading Causes of Death: United States",
-    "publisher": "U.S. Department of Health & Human Services"
+    "publisher": "U.S. Department of Health & Human Services",
+    "url": "https://www.cdc.gov/nchs/data-visualization/mortality-leading-causes/index.htm",
+    "socrata_id": "bi63-dtpu",
+    "slug": "nchs-leading-causes-of-death-united-states"
    }
   ]
  },
@@ -540,12 +674,16 @@
    {
     "id": "dg:nadac-national-average-drug-acquisition-cost-2026",
     "title": "NADAC (National Average Drug Acquisition Cost)",
-    "publisher": "U.S. Department of Health & Human Services"
+    "publisher": "U.S. Department of Health & Human Services",
+    "url": "https://catalog.data.gov/dataset/nadac-national-average-drug-acquisition-cost-2026",
+    "slug": "nadac-national-average-drug-acquisition-cost-2026"
    },
    {
     "id": "dg:nadac-comparison",
     "title": "NADAC Comparison",
-    "publisher": "U.S. Department of Health & Human Services"
+    "publisher": "U.S. Department of Health & Human Services",
+    "url": "https://catalog.data.gov/dataset/nadac-comparison",
+    "slug": "nadac-comparison"
    }
   ]
  },
@@ -557,17 +695,23 @@
    {
     "id": "dg:global-historical-climatology-network-daily-ghcn-daily-version-3",
     "title": "Global Historical Climatology Network - Daily (GHCN-Daily), Version 3",
-    "publisher": "National Oceanic and Atmospheric Administration, Department of Commerce"
+    "publisher": "National Oceanic and Atmospheric Administration, Department of Commerce",
+    "url": "https://catalog.data.gov/dataset/global-historical-climatology-network-daily-ghcn-daily-version-3",
+    "slug": "global-historical-climatology-network-daily-ghcn-daily-version-3"
    },
    {
     "id": "dg:global-historical-climatology-network-daily-ghcn-daily-version-2-version-superseded",
     "title": "Global Historical Climatology Network - Daily (GHCN-Daily), Version 2 (Version Superseded)",
-    "publisher": "National Oceanic and Atmospheric Administration, Department of Commerce"
+    "publisher": "National Oceanic and Atmospheric Administration, Department of Commerce",
+    "url": "https://catalog.data.gov/dataset/global-historical-climatology-network-daily-ghcn-daily-version-2-version-superseded",
+    "slug": "global-historical-climatology-network-daily-ghcn-daily-version-2-version-superseded"
    },
    {
     "id": "dg:global-surface-summary-of-the-day-gsod",
     "title": "Global Surface Summary of the Day - GSOD",
-    "publisher": "National Oceanic and Atmospheric Administration, Department of Commerce"
+    "publisher": "National Oceanic and Atmospheric Administration, Department of Commerce",
+    "url": "https://catalog.data.gov/dataset/global-surface-summary-of-the-day-gsod",
+    "slug": "global-surface-summary-of-the-day-gsod"
    }
   ]
  },
@@ -579,7 +723,9 @@
    {
     "id": "dg:nps-visitor-use-statistics-data-package-2024",
     "title": "NPS Visitor Use Statistics Data Package",
-    "publisher": "Department of the Interior"
+    "publisher": "Department of the Interior",
+    "url": "https://irma.nps.gov/DataStore/Reference/Profile/2316688",
+    "slug": "nps-visitor-use-statistics-data-package-2024"
    }
   ]
  },
@@ -591,7 +737,9 @@
    {
     "id": "dg:npl-superfund-site-boundaries-epa-9a10b",
     "title": "NPL Superfund Site Boundaries (EPA)",
-    "publisher": "U.S. Environmental Protection Agency"
+    "publisher": "U.S. Environmental Protection Agency",
+    "url": "https://catalog.data.gov/dataset/npl-superfund-site-boundaries-epa-9a10b",
+    "slug": "npl-superfund-site-boundaries-epa-9a10b"
    }
   ]
  },
@@ -603,7 +751,9 @@
    {
     "id": "dg:fruit-and-vegetable-prices",
     "title": "Fruit and Vegetable Prices",
-    "publisher": "Department of Agriculture"
+    "publisher": "Department of Agriculture",
+    "url": "https://catalog.data.gov/dataset/fruit-and-vegetable-prices",
+    "slug": "fruit-and-vegetable-prices"
    }
   ]
  },
@@ -615,27 +765,40 @@
    {
     "id": "dg:nutrition-physical-activity-and-obesity-behavioral-risk-factor-surveillance-system",
     "title": "Nutrition, Physical Activity, and Obesity - Behavioral Risk Factor Surveillance System",
-    "publisher": "U.S. Department of Health & Human Services"
+    "publisher": "U.S. Department of Health & Human Services",
+    "url": "http://www.cdc.gov/nccdphp/DNPAO/index.html",
+    "socrata_id": "hn4x-zwk7",
+    "slug": "nutrition-physical-activity-and-obesity-behavioral-risk-factor-surveillance-system"
    },
    {
     "id": "dg:nutrition-physical-activity-and-obesity-youth-risk-behavior-surveillance-system-08b36",
     "title": "Nutrition, Physical Activity, and Obesity - Youth Risk Behavior Surveillance System",
-    "publisher": "U.S. Department of Health & Human Services"
+    "publisher": "U.S. Department of Health & Human Services",
+    "socrata_id": "24w5-nppr",
+    "slug": "nutrition-physical-activity-and-obesity-youth-risk-behavior-surveillance-system-08b36"
    },
    {
     "id": "dg:nutrition-physical-activity-and-obesity-youth-risk-behavior-surveillance-system",
     "title": "Nutrition, Physical Activity, and Obesity - Youth Risk Behavior Surveillance System",
-    "publisher": "U.S. Department of Health & Human Services"
+    "publisher": "U.S. Department of Health & Human Services",
+    "url": "http://www.cdc.gov/nccdphp/DNPAO/index.html",
+    "socrata_id": "vba9-s8jp",
+    "slug": "nutrition-physical-activity-and-obesity-youth-risk-behavior-surveillance-system"
    },
    {
     "id": "dg:nutrition-physical-activity-and-obesity-national-immunization-survey-breastfeeding",
     "title": "Nutrition, Physical Activity, and Obesity - National Immunization Survey (Breastfeeding)",
-    "publisher": "U.S. Department of Health & Human Services"
+    "publisher": "U.S. Department of Health & Human Services",
+    "url": "http://www.cdc.gov/nccdphp/DNPAO/index.html",
+    "socrata_id": "8hxn-cvik",
+    "slug": "nutrition-physical-activity-and-obesity-national-immunization-survey-breastfeeding"
    },
    {
     "id": "dg:national-obesity-by-state",
     "title": "National Obesity By State",
-    "publisher": "Lake County, Illinois"
+    "publisher": "Lake County, Illinois",
+    "url": "https://data-lakecountyil.opendata.arcgis.com/maps/3e0c1eb04e5c48b3be9040b0589d3ccf_8",
+    "slug": "national-obesity-by-state"
    }
   ]
  },
@@ -647,7 +810,9 @@
    {
     "id": "dg:uniform-crime-reporting-program-data-county-level-detailed-arrest-and-offense-data-un-2016",
     "title": "Uniform Crime Reporting Program Data: County-Level Detailed Arrest and Offense Data, United States",
-    "publisher": "Department of Justice"
+    "publisher": "Department of Justice",
+    "url": "https://catalog.data.gov/dataset/uniform-crime-reporting-program-data-county-level-detailed-arrest-and-offense-data-un-2016",
+    "slug": "uniform-crime-reporting-program-data-county-level-detailed-arrest-and-offense-data-un-2016"
    }
   ]
  },
@@ -659,17 +824,25 @@
    {
     "id": "dg:national-register-of-historic-places",
     "title": "National Register of Historic Places",
-    "publisher": "Department of the Interior"
+    "publisher": "Department of the Interior",
+    "url": "https://irma.nps.gov/DataStore/Reference/Profile/2319397",
+    "slug": "national-register-of-historic-places"
    },
    {
     "id": "dg:national-register-of-historic-places-b3502",
     "title": "National Register of Historic Places",
-    "publisher": "State of New York"
+    "publisher": "State of New York",
+    "url": "https://data.ny.gov/d/iisn-hnyv",
+    "socrata_id": "iisn-hnyv",
+    "slug": "national-register-of-historic-places-b3502"
    },
    {
     "id": "dg:national-register-of-historic-places-5b6f3",
     "title": "National Register of Historic Places",
-    "publisher": "City of Chicago"
+    "publisher": "City of Chicago",
+    "url": "https://data.cityofchicago.org/d/bqx3-yhry",
+    "socrata_id": "bqx3-yhry",
+    "slug": "national-register-of-historic-places-5b6f3"
    }
   ]
  },
@@ -681,52 +854,73 @@
    {
     "id": "census:B17001:c284aab2",
     "title": "Poverty Status in the Past 12 Months by Sex by Age (B17001)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/B17001.json",
+    "census_table": "B17001"
    },
    {
     "id": "census:B17006:283511f7",
     "title": "Poverty Status in the Past 12 Months of Related Children Under 18 Years by Family Type by Age of Related Children Under 18 Years (B17006)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/B17006.json",
+    "census_table": "B17006"
    },
    {
     "id": "census:B17020:850ed399",
     "title": "Poverty Status in the Past 12 Months by Age (B17020)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/B17020.json",
+    "census_table": "B17020"
    },
    {
     "id": "census:B17024:51ff83b6",
     "title": "Age by Ratio of Income to Poverty Level in the Past 12 Months (B17024)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/B17024.json",
+    "census_table": "B17024"
    },
    {
     "id": "census:S1701:63886ddb",
     "title": "Poverty Status in the Past 12 Months (S1701)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/subject/groups/S1701.json",
+    "census_table": "S1701"
    },
    {
     "id": "census:S1701:278dc307",
     "title": "POVERTY STATUS IN THE PAST 12 MONTHS (S1701)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2013/acs/acs3/subject/groups/S1701.json",
+    "census_table": "S1701"
    },
    {
     "id": "dg:poverty-rate-200-fpl-and-child-under-18-poverty-rate-by-california-regions",
     "title": "Poverty Rate (<200% FPL) and Child (under 18) Poverty Rate by California Regions",
-    "publisher": "State of California"
+    "publisher": "State of California",
+    "url": "https://catalog.data.gov/dataset/poverty-rate-200-fpl-and-child-under-18-poverty-rate-by-california-regions",
+    "slug": "poverty-rate-200-fpl-and-child-under-18-poverty-rate-by-california-regions"
    },
    {
     "id": "dg:rural-child-poverty-chart-gallery",
     "title": "Rural Child Poverty Chart Gallery",
-    "publisher": "Department of Agriculture"
+    "publisher": "Department of Agriculture",
+    "url": "https://catalog.data.gov/dataset/rural-child-poverty-chart-gallery",
+    "slug": "rural-child-poverty-chart-gallery"
    },
    {
     "id": "dg:number-of-children-in-poverty-official-poverty-measure-opm",
     "title": "Number of children in poverty - official poverty measure (OPM)",
-    "publisher": "State of Maryland"
+    "publisher": "State of Maryland",
+    "url": "https://opendata.maryland.gov/d/4kfn-hxj2",
+    "slug": "number-of-children-in-poverty-official-poverty-measure-opm"
    },
    {
     "id": "dg:selected-trend-table-from-health-united-states-2011-vaccination-coverage-among-children-19",
     "title": "Selected Trend Table from Health, United States, 2011. Vaccination coverage among children 19 - 35 months of age for selected diseases, by race, Hispanic origin, poverty level, and location of residence in metropolitan statistical area: United States, sel",
-    "publisher": "U.S. Department of Health & Human Services"
+    "publisher": "U.S. Department of Health & Human Services",
+    "url": "https://data.cdc.gov/d/nkri-ptxd",
+    "socrata_id": "nkri-ptxd",
+    "slug": "selected-trend-table-from-health-united-states-2011-vaccination-coverage-among-children-19"
    }
   ]
  },
@@ -738,27 +932,37 @@
    {
     "id": "census:B25070:2dea2c34",
     "title": "Gross Rent as a Percentage of Household Income in the Past 12 Months (B25070)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/B25070.json",
+    "census_table": "B25070"
    },
    {
     "id": "census:B25106:543b4fab",
     "title": "Tenure by Housing Costs as a Percentage of Household Income in the Past 12 Months (B25106)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/B25106.json",
+    "census_table": "B25106"
    },
    {
     "id": "census:B25071:4b26700d",
     "title": "Median Gross Rent as a Percentage of Household Income in the Past 12 Months (Dollars) (B25071)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/B25071.json",
+    "census_table": "B25071"
    },
    {
     "id": "census:B25074:6cafb349",
     "title": "Household Income by Gross Rent as a Percentage of Household Income in the Past 12 Months (B25074)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/B25074.json",
+    "census_table": "B25074"
    },
    {
     "id": "dg:housing-cost-burden",
     "title": "Housing Cost Burden",
-    "publisher": "State of California"
+    "publisher": "State of California",
+    "url": "https://catalog.data.gov/dataset/housing-cost-burden",
+    "slug": "housing-cost-burden"
    }
   ]
  },
@@ -770,52 +974,72 @@
    {
     "id": "census:B19013:bc2916ed",
     "title": "Median Household Income in the Past 12 Months (in 2025 Inflation-Adjusted Dollars) (B19013)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/B19013.json",
+    "census_table": "B19013"
    },
    {
     "id": "census:B19013:6a00dd63",
     "title": "Median Household Income in the Past 12 Months (in 2024 Inflation-Adjusted Dollars) (B19013)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2024/acs/acs5/groups/B19013.json",
+    "census_table": "B19013"
    },
    {
     "id": "census:B19013:0cb26082",
     "title": "MEDIAN HOUSEHOLD INCOME IN THE PAST 12 MONTHS (IN 2013 INFLATION-ADJUSTED DOLLARS) (B19013)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2013/acs/acs3/groups/B19013.json",
+    "census_table": "B19013"
    },
    {
     "id": "census:B19013:91d56842",
     "title": "MEDIAN HOUSEHOLD INCOME IN THE PAST 12 MONTHS (IN 2021 INFLATION-ADJUSTED DOLLARS) (B19013)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2021/acs/acs5/aian/groups/B19013.json",
+    "census_table": "B19013"
    },
    {
     "id": "census:S1903:ef073c27",
     "title": "Median Income in the Past 12 Months (in 2025 Inflation-Adjusted Dollars) (S1903)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/subject/groups/S1903.json",
+    "census_table": "S1903"
    },
    {
     "id": "census:S1903:f8d9a446",
     "title": "MEDIAN INCOME IN THE PAST 12 MONTHS (IN 2013 INFLATION-ADJUSTED DOLLARS) (S1903)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2013/acs/acs3/subject/groups/S1903.json",
+    "census_table": "S1903"
    },
    {
     "id": "census:S1903:b49c2fd9",
     "title": "Median Income in the Past 12 Months (in 2024 Inflation-Adjusted Dollars) (S1903)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2024/acs/acs5/subject/groups/S1903.json",
+    "census_table": "S1903"
    },
    {
     "id": "census:S1901:a74a3063",
     "title": "Income in the Past 12 Months (in 2025 Inflation-Adjusted Dollars) (S1901)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/subject/groups/S1901.json",
+    "census_table": "S1901"
    },
    {
     "id": "census:S1901:d1298f4b",
     "title": "INCOME IN THE PAST 12 MONTHS (IN 2013 INFLATION-ADJUSTED DOLLARS) (S1901)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2013/acs/acs3/subject/groups/S1901.json",
+    "census_table": "S1901"
    },
    {
     "id": "census:S1901:fe845ac7",
     "title": "Income in the Past 12 Months (in 2024 Inflation-Adjusted Dollars) (S1901)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2024/acs/acs5/subject/groups/S1901.json",
+    "census_table": "S1901"
    }
   ]
  },
@@ -827,42 +1051,58 @@
    {
     "id": "census:B27001:ba291702",
     "title": "Health Insurance Coverage Status by Sex by Age (B27001)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/B27001.json",
+    "census_table": "B27001"
    },
    {
     "id": "census:B27010:3a1e9166",
     "title": "Types of Health Insurance Coverage by Age (B27010)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/B27010.json",
+    "census_table": "B27010"
    },
    {
     "id": "census:S2701:c1e45d7b",
     "title": "Selected Characteristics of Health Insurance Coverage in the United States (S2701)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/subject/groups/S2701.json",
+    "census_table": "S2701"
    },
    {
     "id": "census:S2701:2b8a41fa",
     "title": "HEALTH INSURANCE COVERAGE STATUS (S2701)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2013/acs/acs3/subject/groups/S2701.json",
+    "census_table": "S2701"
    },
    {
     "id": "census:C27001:f064eb21",
     "title": "Health Insurance Coverage Status by Sex by Age (C27001)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/C27001.json",
+    "census_table": "C27001"
    },
    {
     "id": "soc:data.pa.gov:s782-mpqp",
     "title": "Uninsured Population Census Data CY 2009-2014 Human Services",
-    "publisher": "Jere Matthews"
+    "publisher": "Jere Matthews",
+    "url": "https://data.pa.gov/d/s782-mpqp",
+    "socrata_id": "s782-mpqp"
    },
    {
     "id": "soc:data.pa.gov:neqb-cw4e",
     "title": "Uninsured Population Census Data 5-year estimates for release years 2017-Current County Human Services and Insurance",
-    "publisher": "John Long"
+    "publisher": "John Long",
+    "url": "https://data.pa.gov/d/neqb-cw4e",
+    "socrata_id": "neqb-cw4e"
    },
    {
     "id": "soc:data.pa.gov:kq4j-u8v5",
     "title": "Uninsured Population Census Data 1-year estimates 2017-Current Statewide Human Services and Insurance",
-    "publisher": "John Long"
+    "publisher": "John Long",
+    "url": "https://data.pa.gov/d/kq4j-u8v5",
+    "socrata_id": "kq4j-u8v5"
    }
   ]
  },
@@ -874,32 +1114,44 @@
    {
     "id": "census:B08303:677005cf",
     "title": "Travel Time to Work (B08303)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/B08303.json",
+    "census_table": "B08303"
    },
    {
     "id": "census:B08013:2960c038",
     "title": "Aggregate Travel Time to Work (in Minutes) of Workers by Sex (B08013)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/B08013.json",
+    "census_table": "B08013"
    },
    {
     "id": "census:S0801:1e3477e0",
     "title": "Commuting Characteristics by Sex (S0801)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/subject/groups/S0801.json",
+    "census_table": "S0801"
    },
    {
     "id": "census:S0801:25d60bd9",
     "title": "COMMUTING CHARACTERISTICS BY SEX (S0801)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2013/acs/acs3/subject/groups/S0801.json",
+    "census_table": "S0801"
    },
    {
     "id": "census:S0802:b5fac636",
     "title": "Means of Transportation to Work by Selected Characteristics (S0802)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/subject/groups/S0802.json",
+    "census_table": "S0802"
    },
    {
     "id": "census:S0802:881063f6",
     "title": "MEANS OF TRANSPORTATION TO WORK BY SELECTED CHARACTERISTICS (S0802)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2013/acs/acs3/subject/groups/S0802.json",
+    "census_table": "S0802"
    }
   ]
  },
@@ -911,22 +1163,30 @@
    {
     "id": "census:B16001:4b45c9e9",
     "title": "Language Spoken at Home by Ability to Speak English for the Population 5 Years and Over (B16001)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/B16001.json",
+    "census_table": "B16001"
    },
    {
     "id": "census:C16001:894e2e72",
     "title": "Language Spoken at Home for the Population 5 Years and Over (C16001)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/groups/C16001.json",
+    "census_table": "C16001"
    },
    {
     "id": "census:S1601:cc47f383",
     "title": "Language Spoken at Home (S1601)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2025/acs/acs1/subject/groups/S1601.json",
+    "census_table": "S1601"
    },
    {
     "id": "census:S1601:d1367490",
     "title": "LANGUAGE SPOKEN AT HOME (S1601)",
-    "publisher": "U.S. Census Bureau"
+    "publisher": "U.S. Census Bureau",
+    "url": "https://api.census.gov/data/2013/acs/acs3/subject/groups/S1601.json",
+    "census_table": "S1601"
    }
   ]
  },
@@ -938,32 +1198,44 @@
    {
     "id": "dg:2020-cartographic-boundary-file-kml-current-unified-school-district-for-louisiana-1-500000",
     "title": "Cartographic Boundary File (KML), Current Unified School District by state, 1:500,000",
-    "publisher": "U.S. Census Bureau, Department of Commerce"
+    "publisher": "U.S. Census Bureau, Department of Commerce",
+    "url": "https://catalog.data.gov/dataset/2020-cartographic-boundary-file-kml-current-unified-school-district-for-louisiana-1-500000",
+    "slug": "2020-cartographic-boundary-file-kml-current-unified-school-district-for-louisiana-1-500000"
    },
    {
     "id": "dg:2025-cartographic-boundary-file-kml-unified-school-district-for-pennsylvania-1-500000",
     "title": "Cartographic Boundary File (KML), Unified School District by state, 1:500,000",
-    "publisher": "U.S. Census Bureau, Department of Commerce"
+    "publisher": "U.S. Census Bureau, Department of Commerce",
+    "url": "https://catalog.data.gov/dataset/2025-cartographic-boundary-file-kml-unified-school-district-for-pennsylvania-1-500000",
+    "slug": "2025-cartographic-boundary-file-kml-unified-school-district-for-pennsylvania-1-500000"
    },
    {
     "id": "dg:tiger-line-shapefile-2025-state-kansas-ks-unified-school-districts",
     "title": "TIGER/Line: Unified School Districts",
-    "publisher": "U.S. Census Bureau, Department of Commerce"
+    "publisher": "U.S. Census Bureau, Department of Commerce",
+    "url": "https://catalog.data.gov/dataset/tiger-line-shapefile-2025-state-kansas-ks-unified-school-districts",
+    "slug": "tiger-line-shapefile-2025-state-kansas-ks-unified-school-districts"
    },
    {
     "id": "dg:tiger-line-shapefile-2020-state-georgia-unified-school-districts",
     "title": "TIGER/Line: Georgia, Unified School Districts",
-    "publisher": "U.S. Census Bureau, Department of Commerce"
+    "publisher": "U.S. Census Bureau, Department of Commerce",
+    "url": "https://catalog.data.gov/dataset/tiger-line-shapefile-2020-state-georgia-unified-school-districts",
+    "slug": "tiger-line-shapefile-2020-state-georgia-unified-school-districts"
    },
    {
     "id": "dg:2022-cartographic-boundary-file-shp-current-elementary-school-district-for-south-carolina-",
     "title": "2022 Cartographic Boundary File (SHP), Current Elementary School District by state, 1:500,000",
-    "publisher": "U.S. Census Bureau, Department of Commerce"
+    "publisher": "U.S. Census Bureau, Department of Commerce",
+    "url": "https://catalog.data.gov/dataset/2022-cartographic-boundary-file-shp-current-elementary-school-district-for-south-carolina-",
+    "slug": "2022-cartographic-boundary-file-shp-current-elementary-school-district-for-south-carolina-"
    },
    {
     "id": "dg:2022-cartographic-boundary-file-shp-current-secondary-school-district-for-maine-1-500000",
     "title": "Cartographic Boundary File (SHP), Current Secondary School District by state, 1:500,000",
-    "publisher": "U.S. Census Bureau, Department of Commerce"
+    "publisher": "U.S. Census Bureau, Department of Commerce",
+    "url": "https://catalog.data.gov/dataset/2022-cartographic-boundary-file-shp-current-secondary-school-district-for-maine-1-500000",
+    "slug": "2022-cartographic-boundary-file-shp-current-secondary-school-district-for-maine-1-500000"
    }
   ]
  },
@@ -975,27 +1247,38 @@
    {
     "id": "dg:census-tracts",
     "title": "Census Tracts",
-    "publisher": "State of Maryland"
+    "publisher": "State of Maryland",
+    "url": "https://opendata.maryland.gov/d/h43c-vcdv",
+    "socrata_id": "h43c-vcdv",
+    "slug": "census-tracts"
    },
    {
     "id": "dg:2022-cartographic-boundary-file-kml-current-census-tract-for-north-dakota-1-500000",
     "title": "Cartographic Boundary File (KML), Current Census Tract by state, 1:500,000",
-    "publisher": "U.S. Census Bureau, Department of Commerce"
+    "publisher": "U.S. Census Bureau, Department of Commerce",
+    "url": "https://catalog.data.gov/dataset/2022-cartographic-boundary-file-kml-current-census-tract-for-north-dakota-1-500000",
+    "slug": "2022-cartographic-boundary-file-kml-current-census-tract-for-north-dakota-1-500000"
    },
    {
     "id": "dg:2025-cartographic-boundary-file-kml-census-tract-for-pennsylvania-1-500000",
     "title": "Cartographic Boundary File (KML), Census Tract by state, 1:500,000",
-    "publisher": "U.S. Census Bureau, Department of Commerce"
+    "publisher": "U.S. Census Bureau, Department of Commerce",
+    "url": "https://catalog.data.gov/dataset/2025-cartographic-boundary-file-kml-census-tract-for-pennsylvania-1-500000",
+    "slug": "2025-cartographic-boundary-file-kml-census-tract-for-pennsylvania-1-500000"
    },
    {
     "id": "dg:tiger-line-shapefile-2020-state-california-census-tracts",
     "title": "TIGER/Line: California, Census Tracts",
-    "publisher": "U.S. Census Bureau, Department of Commerce"
+    "publisher": "U.S. Census Bureau, Department of Commerce",
+    "url": "https://catalog.data.gov/dataset/tiger-line-shapefile-2020-state-california-census-tracts",
+    "slug": "tiger-line-shapefile-2020-state-california-census-tracts"
    },
    {
     "id": "dg:tiger-line-shapefile-2025-state-alaska-ak-census-tract",
     "title": "TIGER/Line: Census Tract",
-    "publisher": "U.S. Census Bureau, Department of Commerce"
+    "publisher": "U.S. Census Bureau, Department of Commerce",
+    "url": "https://catalog.data.gov/dataset/tiger-line-shapefile-2025-state-alaska-ak-census-tract",
+    "slug": "tiger-line-shapefile-2025-state-alaska-ak-census-tract"
    }
   ]
  },
