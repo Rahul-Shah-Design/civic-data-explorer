@@ -54,7 +54,7 @@ def main():
             for sq, want in SPOT:
                 top = [h['record']['display_title'] for h in S.search(db, sq, 20, 'hybrid', model)[1]]
                 spots.append(next((str(i + 1) for i, t in enumerate(top) if t.startswith(want)), '-'))
-            label = 'off (current)' if w == 0 else 'w %.1f%s' % (w, ' + pool' if pool else '')
+            label = 'off' if w == 0 else 'w %.1f%s' % (w, ' + pool' if pool else '')
             print('%-16s %6d %6d %7d %6.2f  ' % (label, c['h1'], c['h5'], c['h10'], c['rr'] / c['n']) + '  '.join('%-9s' % x for x in spots), flush=True)
         print('\nPick the row with the best MRR / hit@5 that also lifts the spot checks.')
         return

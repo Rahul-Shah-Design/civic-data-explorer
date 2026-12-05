@@ -61,7 +61,7 @@ def _rerank_text(r):
 
 # Fit-based ranking: how much the fit checklist (topic measured inside, access, ongoing series, geography) moves results.
 # 0 = off. Tuned with: python evals/run_eval.py index/search.db --sweep-fit
-FIT_WEIGHT = 0.0
+FIT_WEIGHT = 0.5  # chosen by --sweep-fit (Dec 5): hit@10 47->50, hit@5 46->47, MRR unchanged
 FIT_POOL = True  # also consider datasets found only through values inside the data (they rise only on fit evidence)
 QUERY_PREFIX = 'Represent this sentence for searching relevant passages: '  # bge retrieval prefix
 
