@@ -12,6 +12,7 @@ os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import search as S
+import joins as J
 from mcp.server.mcpserver import MCPServer
 
 DB_PATH = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else os.path.join(HERE, '..', 'index', 'search.db')
@@ -32,7 +33,8 @@ def model():
 
 INSTRUCTIONS = """Search index of ~108,000 US public datasets (data.gov federal/state/city records, Census API tables,
 city and state open data portals). Use it to FIND the right dataset; it does not return the data values themselves.
-Typical flow: search_datasets -> pick the best fit -> get_dataset for columns and download/API links -> fetch the data.
+Typical flow: search_datasets (or search_columns to find a specific column) -> get_dataset for columns and links ->
+find_joinable to combine it with other datasets on county FIPS, ZIP, tract and other keys -> fetch the data.
 Results carry provenance: fields marked rule:* were inferred by rules, not stated by the publisher.
 If nothing fits, say so plainly. Never invent dataset names or URLs."""
 
@@ -157,6 +159,44 @@ def get_dataset(id: str) -> str:
         ] if c] or None,
     }
     return json.dumps({k: v for k, v in out.items() if v not in (None, [], {})}, ensure_ascii=False)
+
+
+@server.tool()
+def search_columns(query: str, key_type: str | None = None, limit: int = 15) -> str:
+    """Find datasets that have a column about something, e.g. "median rent", "asthma", "eviction date".
+
+    Searches column names and descriptions (official dictionaries, Census variable labels, file headers),
+    not dataset titles. Returns datasets with their matching columns, an example value, and the join keys
+    each dataset has (county FIPS, ZIP, census tract...).
+
+    Args:
+        query: Words describing the column you need.
+        key_type: Optional: only columns that are this kind of join key (county_fips, zip, tract, state_fips,
+            state_abbr, school_id, hospital_id, npi, latlon, place, county_name, year).
+        limit: Number of datasets, 1 to 30.
+    """
+    if not J.has_tables(db):
+        return json.dumps({'error': 'column index not built; run scripts/build_columns.py'})
+    return json.dumps(J.search_columns(db, query, max(1, min(limit, 30)), key_type), ensure_ascii=False)
+
+
+@server.tool()
+def find_joinable(id: str, key_type: str | None = None, topic: str | None = None, limit: int = 10) -> str:
+    """Find datasets you can join with this one, through shared key columns (county FIPS, ZIP, tract, IDs...).
+
+    For each join key in the dataset: which column to join on, an example value, datasets that have the same
+    kind of key (and their column), how many Census tables also join on it, and warnings (leading zeros,
+    ZIP vs ZCTA, tract vintages, mixed geographic levels).
+
+    Args:
+        id: Dataset id from search_datasets or search_columns.
+        key_type: Optional: only this key (e.g. county_fips).
+        topic: Optional: only partner datasets about this, e.g. "income", "air quality".
+        limit: Partner datasets per key, 1 to 30.
+    """
+    if not J.has_tables(db):
+        return json.dumps({'error': 'column index not built; run scripts/build_columns.py'})
+    return json.dumps(J.find_joinable(db, id, key_type, topic, max(1, min(limit, 30))), ensure_ascii=False)
 
 
 if __name__ == '__main__':

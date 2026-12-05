@@ -41,13 +41,31 @@ th{font-weight:600;color:var(--mute)}
 code{font-size:12px;background:var(--bg);padding:1px 4px;overflow-wrap:anywhere}
 .note{font-size:13px;color:var(--mute)}
 .empty{padding:30px 0;color:var(--mute)}
+nav.tabs{display:flex;gap:0;border-bottom:2px solid var(--ink);margin:0 0 22px;overflow-x:auto}
+nav.tabs a{padding:10px 18px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:4px solid transparent;margin-bottom:-2px;white-space:nowrap}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--red)}
+.panel[hidden]{display:none}
+.in{flex:1 1 260px;font:inherit;font-size:17px;padding:12px 14px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+.key{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;background:var(--slate);color:var(--bg);border-radius:3px;white-space:nowrap}
+.conf{font-size:12px;color:var(--mute)}
+.trail{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin:0 0 14px}
+.trail button{background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:3px 10px;min-height:32px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trail span{color:var(--mute)}
+[data-hopto]{white-space:nowrap}
+.keybox{border:1px solid var(--line);padding:14px;margin:0 0 18px;background:var(--card)}
+.keybox h3{font:600 19px/1.2 "Source Serif 4",Georgia,serif;margin:0 0 6px}
+.warn{font-size:13px;border-left:3px solid var(--red);padding:2px 0 2px 10px;margin:4px 0}
+.pick{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:8px 10px;margin-bottom:6px}
+.pick small{color:var(--mute)}
 @media(max-width:700px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <div class="wrap">
- <h1>Find public data in plain English</h1>
- <p class="lede">Searching about 108,000 US public datasets: federal, Census, state and city.</p>
+ <h1>Civic Data Explorer</h1>
+ <p class="lede">About 108,000 US public datasets: find them, see what's inside, and see what they join with.</p>
+ <nav class="tabs" aria-label="Sections"><a href="#search" data-tab="search">Search datasets</a><a href="#columns" data-tab="columns">Find columns</a><a href="#join" data-tab="join">Join datasets</a></nav>
+ <section class="panel" id="p-search">
  <form id="f" role="search">
   <input id="q" type="search" placeholder="e.g. asthma rates by county in Ohio" aria-label="What data do you need?">
   <select id="lvl" aria-label="Geography level"><option value="">Any level</option></select>
@@ -56,7 +74,29 @@ code{font-size:12px;background:var(--bg);padding:1px 4px;overflow-wrap:anywhere}
  <div class="tries" id="tries"></div>
  <div id="und"></div>
  <div id="out"><p class="empty">Ask a question, or try an example above.</p></div>
- <p class="note">Results come from your local index. Fields marked "inferred" were filled in by rules, not by the publisher.</p>
+ </section>
+ <section class="panel" id="p-columns" hidden>
+  <p class="note" style="margin-top:0">Search inside data dictionaries: column names, descriptions, Census variable labels and file headers.</p>
+  <form id="cf" style="display:flex;gap:8px;flex-wrap:wrap">
+   <input id="cq" class="in" type="search" placeholder="e.g. median rent, eviction date, asthma" aria-label="Column to find">
+   <select id="ck" aria-label="Only join keys of type"><option value="">Any column</option></select>
+   <button class="go">Find columns</button>
+  </form>
+  <div class="tries" id="ctries"></div>
+  <div id="cout"><p class="empty">Which datasets have a column for what you need?</p></div>
+ </section>
+ <section class="panel" id="p-join" hidden>
+  <p class="note" style="margin-top:0">Pick a starting dataset. We find its key columns (county FIPS, ZIP, census tract, IDs) and every dataset that shares them. Click a partner to hop to it and keep building a trail.</p>
+  <form id="jf" style="display:flex;gap:8px;flex-wrap:wrap">
+   <input id="jq" class="in" type="search" placeholder="Start from a dataset, e.g. PLACES county asthma" aria-label="Starting dataset">
+   <button class="go">Find dataset</button>
+  </form>
+  <div id="jpick"></div>
+  <div id="jtrail" class="trail" style="margin-top:14px"></div>
+  <div id="jtopic" hidden style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px"><input id="jt" class="in" style="font-size:15px;padding:8px 12px" placeholder="Only partners about… e.g. income, air quality" aria-label="Partner topic"><button class="chip" id="jtgo" type="button">Filter partners</button></div>
+  <div id="jout"><p class="empty">Try: <button class="linkbtn" type="button" id="jdemo">PLACES county health data</button></p></div>
+ </section>
+ <p class="note">Everything comes from your local index. Key columns marked "name only" were recognized from the column name without seeing values; check them before joining.</p>
 </div>
 <script>
 {
@@ -90,9 +130,10 @@ function card(r) {
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
   <p class="why">${(r.why || []).map(w => `<span>${esc(w)}</span>`).join('')}</p>
   ${r.contains ? `<p class="contains"><b>Inside:</b> ${esc(r.contains.join(' · '))}</p>` : ''}
-  <button class="linkbtn" data-id="${esc(r.id)}">Show details</button><div></div></article>`;
+  <button class="linkbtn" data-id="${esc(r.id)}">Show details</button> · <button class="linkbtn" data-join="${esc(r.id)}" data-title="${esc(r.title)}">Find joins</button><div></div></article>`;
 }
 $('out').onclick = async e => {
+  const jb = e.target.closest('[data-join]'); if (jb) { startJoin(jb.dataset.join, jb.dataset.title, true); return; }
   const b = e.target.closest('[data-id]'); if (!b) return;
   const box = b.nextElementSibling;
   if (box.innerHTML) { box.innerHTML = ''; b.textContent = 'Show details'; return; }
@@ -115,6 +156,88 @@ $('out').onclick = async e => {
    ${prov.length ? `<p class="note">${esc(prov.join(' · '))}</p>` : ''}
   </div>`;
 };
+
+// ---------- tabs (hash routing) ----------
+function showTab() {
+  const t = (location.hash || '#search').slice(1).split('?')[0];
+  const tab = ['search', 'columns', 'join'].includes(t) ? t : 'search';
+  document.querySelectorAll('nav.tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  ['search', 'columns', 'join'].forEach(x => $('p-' + x).hidden = x !== tab);
+}
+window.addEventListener('hashchange', showTab); showTab();
+
+let KEYS = [];
+fetch('/api/keys').then(r => r.json()).then(k => {
+  KEYS = k;
+  $('ck').insertAdjacentHTML('beforeend', k.map(x => `<option value="${esc(x.key_type)}">${esc(x.label)} (${x.datasets.toLocaleString()} datasets)</option>`).join(''));
+}).catch(() => {});
+const keyLabel = k => (KEYS.find(x => x.key_type === k) || {}).label || k;
+
+// ---------- Find columns ----------
+const CTRIES = ['median rent', 'asthma', 'eviction', 'county fips', 'graduation rate', 'overdose deaths'];
+$('ctries').innerHTML = CTRIES.map(t => `<button class="chip" type="button">${esc(t)}</button>`).join('');
+$('ctries').onclick = e => { if (e.target.matches('.chip')) { $('cq').value = e.target.textContent; colSearch(); } };
+$('cf').onsubmit = e => { e.preventDefault(); colSearch(); };
+async function colSearch() {
+  const q = $('cq').value.trim(); if (!q) return;
+  $('cout').innerHTML = '<p class="empty">Searching columns…</p>';
+  const p = new URLSearchParams({q, n: 20}); if ($('ck').value) p.set('key_type', $('ck').value);
+  const d = await (await fetch('/api/columns?' + p)).json();
+  if (d.error) { $('cout').innerHTML = `<p class="empty">${esc(d.error)}</p>`; return; }
+  if (!d.results || !d.results.length) { $('cout').innerHTML = '<p class="empty">No columns matched.</p>'; return; }
+  $('cout').innerHTML = d.results.map(r => `<article class="card"><h3>${esc(r.title)}</h3>
+   <p class="meta">${esc(r.publisher)} · covers ${esc(r.covers || '?')}${r.years ? ' · ' + esc(r.years) : ''}${r.join_keys.length ? ' · joins on ' + r.join_keys.map(k => `<span class="key">${esc(keyLabel(k))}</span>`).join(' ') : ''}</p>
+   <div class="scroll"><table><tr><th>Column</th><th>Meaning</th><th>Example</th></tr>${r.matching_columns.map(c => `<tr><td><code>${esc(c.column)}</code>${c.key_type ? ' <span class="key">' + esc(keyLabel(c.key_type)) + '</span>' : ''}</td><td>${esc(c.name || '')}${c.description ? `<div class="note">${esc(c.description)}</div>` : ''}<div class="conf">${esc(c.label_source === 'file_header' ? 'from the file header' : c.label_source === 'official' ? 'official label' : '')}</div></td><td>${esc(c.example ?? '')}</td></tr>`).join('')}</table></div>
+   <button class="linkbtn" data-join="${esc(r.id)}" data-title="${esc(r.title)}">Find joins for this dataset</button></article>`).join('');
+}
+$('cout').onclick = e => { const jb = e.target.closest('[data-join]'); if (jb) startJoin(jb.dataset.join, jb.dataset.title, true); };
+
+// ---------- Join datasets ----------
+let trail = [];
+$('jf').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('jq').value.trim(); if (!q) return;
+  $('jpick').innerHTML = '<p class="note">Looking…</p>';
+  const d = await (await fetch('/api/search?' + new URLSearchParams({q, n: 8}))).json();
+  const all = (d.results || []).concat(d.found_inside_data || []);
+  $('jpick').innerHTML = all.length ? '<p class="note">Pick the starting dataset:</p>' + all.map(r => `<button class="pick" data-join="${esc(r.id)}" data-title="${esc(r.title)}">${esc(r.title)}<br><small>${esc(r.publisher)} · covers ${esc(r.covers)}${r.column_count ? ' · ' + r.column_count + ' columns' : ''}</small></button>`).join('') : '<p class="empty">No datasets found.</p>';
+};
+$('jpick').onclick = e => { const b = e.target.closest('[data-join]'); if (b) { $('jpick').innerHTML = ''; startJoin(b.dataset.join, b.dataset.title, true); } };
+$('jdemo').onclick = () => { $('jq').value = 'PLACES local data for better health county'; $('jf').requestSubmit(); };
+$('jtgo').onclick = () => trail.length && loadJoin(trail[trail.length - 1].id);
+$('jt').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('jtgo').click(); } };
+
+function startJoin(id, title, fresh) {
+  if (fresh) trail = [];
+  trail.push({id, title});
+  location.hash = '#join';
+  loadJoin(id);
+}
+function drawTrail() {
+  $('jtrail').innerHTML = trail.length ? '<b>Your trail:</b>' + trail.map((t, i) => `${i ? '<span>→</span>' : ''}<button type="button" data-hop="${i}" title="${esc(t.title)}">${esc(t.title)}</button>`).join('') : '';
+}
+$('jtrail').onclick = e => { const b = e.target.closest('[data-hop]'); if (!b) return; trail = trail.slice(0, +b.dataset.hop + 1); loadJoin(trail[trail.length - 1].id); };
+
+async function loadJoin(id) {
+  drawTrail();
+  $('jtopic').hidden = false; $('jtopic').style.display = 'flex';
+  $('jout').innerHTML = '<p class="empty">Finding join keys…</p>';
+  const p = new URLSearchParams({n: 12}); if ($('jt').value.trim()) p.set('topic', $('jt').value.trim());
+  const d = await (await fetch('/api/joinable/' + encodeURIComponent(id) + '?' + p)).json();
+  if (d.error) { $('jout').innerHTML = `<p class="empty">${esc(d.error)}</p>`; return; }
+  const me = d.dataset;
+  const keysTable = d.keys.length ? `<div class="scroll"><table><tr><th>Key</th><th>Column in this dataset</th><th>Example</th><th>How we know</th></tr>${d.keys.map(k => `<tr><td><span class="key">${esc(k.label)}</span></td><td><code>${esc(k.column)}</code></td><td>${esc(String(k.example ?? '').slice(0, 40))}</td><td class="conf">${esc(k.confidence)}${k.note ? `<div class="warn">${esc(k.note)}</div>` : ''}</td></tr>`).join('')}</table></div>` : `<p class="empty">${esc(d.note || 'No join keys found.')}</p>`;
+  const groups = (d.joins || []).map(g => `<div class="keybox"><h3>Join on ${esc(g.label)}</h3>
+   <p class="note" style="margin:0 0 8px">Your column <code>${esc(g.your_column)}</code>${g.example ? ' (e.g. ' + esc(g.example) + ')' : ''} · ${esc(g.joins_on || '')} · ${g.total_candidates.toLocaleString()} datasets share this key${$('jt').value.trim() ? ' and match your topic' : ''}</p>
+   ${g.warnings.map(w => `<p class="warn">${esc(w)}</p>`).join('')}
+   ${g.datasets.length ? `<div class="scroll"><table><tr><th>Partner dataset</th><th>Their column</th><th>Covers</th><th>Years</th><th></th></tr>${g.datasets.map(x => `<tr><td>${esc(x.title)}<div class="conf">${esc(x.publisher || '')}${x.freshness === 'stale' ? ' · stale' : ''}</div></td><td><code>${esc(x.their_column)}</code>${x.note ? `<div class="conf">${esc(x.note)}</div>` : ''}</td><td>${esc(x.covers || '?')}</td><td>${esc(x.years || '')}</td><td><button class="linkbtn" data-hopto="${esc(x.id)}" data-title="${esc(x.title)}">Hop →</button></td></tr>`).join('')}</table></div>` : ''}
+   ${g.census_tables ? `<p class="note">Plus <b>${g.census_tables.count.toLocaleString()} Census tables</b> join on this key through the Census API${g.census_tables.examples.length ? ', e.g. ' + g.census_tables.examples.map(c => esc(c.title)).join('; ') : ''}. Add a topic above to narrow them.</p>` : ''}
+   ${g.also_via_lookup.length ? `<p class="conf">Also joinable through a lookup table with: ${esc(g.also_via_lookup.join(', '))}.</p>` : ''}
+   ${g.rolls_up_to.length ? `<p class="conf">Rolls up to: ${esc(g.rolls_up_to.join(', '))} (aggregate first).</p>` : ''}
+  </div>`).join('');
+  $('jout').innerHTML = `<article class="card"><h3>${esc(me.title)}</h3><p class="meta">${esc(me.publisher)} · covers ${esc(me.covers || '?')}${me.years ? ' · ' + esc(me.years) : ''}</p>${keysTable}</article>${groups}`;
+}
+$('jout').onclick = e => { const b = e.target.closest('[data-hopto]'); if (b) { trail.push({id: b.dataset.hopto, title: b.dataset.title}); loadJoin(b.dataset.hopto); window.scrollTo({top: 0, behavior: 'smooth'}); } };
 }
 </script>
 </body>

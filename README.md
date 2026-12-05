@@ -98,3 +98,16 @@ Replaces changed records and re-embeds only those whose text changed.
 python scripts/web.py index/search.db    # open http://localhost:8000
 ```
 Same search as the MCP tools, plus a JSON API at `/api/search?q=...` and `/api/dataset/{id}` (docs at `/docs`).
+
+## Columns and joins
+
+```bash
+python3 -I scripts/fetch_samples.py index/enriched.jsonl raw/socrata_samples.jsonl   # 3 sample rows per Socrata dataset (pipeline)
+python scripts/build_columns.py index/search.db                                       # column index + join keys (laptop, ~1 min)
+python scripts/web.py index/search.db                                                 # tabs: Search datasets / Find columns / Join datasets
+```
+
+`build_columns.py` recognizes join keys (county FIPS, state codes, census tract and block group GEOIDs, ZIP, NCES school IDs,
+CMS hospital CCNs, NPI, coordinates, county and city names, year) from column names and sample values, and flags format traps
+(dropped leading zeros, ZIP vs ZCTA, mixed geographic levels, tract vintages). Census tables join through the Census API's
+geography codes. MCP tools: `search_columns`, `find_joinable`. API: `/api/columns`, `/api/joinable/{id}`, `/api/keys`.

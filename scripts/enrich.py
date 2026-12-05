@@ -148,6 +148,12 @@ if os.path.exists(P('raw', 'csv_peek.jsonl')):
         x = json.loads(line)
         if 'error' not in x:
             PEEK[x['id']] = x
+SOC_SAMPLES = {}
+if os.path.exists(P('raw', 'socrata_samples.jsonl')):
+    for line in open(P('raw', 'socrata_samples.jsonl')):
+        x = json.loads(line)
+        if x.get('rows'):
+            SOC_SAMPLES[x['socrata_id']] = x['rows']
 RESEARCH = re.compile(r'scihub|\bet al\b|^dataset ?[-:]|supporting dataset|^data (for|from|and code)\b|^data supporting|manuscript|\bjournal\b|supplementa', re.I)
 
 ABSTRACT = re.compile(r"\b(we (found|show|examined|investigated|report|hypothesi[sz]ed)|our (results|findings|study)|in this study|here we|background|objectives?:|methods?:|conclusions?:|were (obtained|recruited|enrolled|randomi[sz]ed)|in mice|murine|patients with|randomi[sz]ed|participants|cohort study|associated with the following publication|this dataset is associated with|doi\.org/10\.)", re.I)
@@ -178,6 +184,8 @@ with open(P('index', 'enriched.jsonl'), 'w') as out:
             r['columns'] = pk['columns']
             r['sample_rows'] = pk.get('sample_rows')
             r['peek_url'] = pk['url']
+        if not r.get('sample_rows') and r.get('socrata_id') in SOC_SAMPLES:
+            r['sample_rows'] = SOC_SAMPLES[r['socrata_id']]
         cols = r.get('columns') or []
         coltext = '' if r['source'] == 'census' else ' '.join((c.get('name') or '') + ' ' + (c.get('description') or '') for c in cols[:60])
         text = ' '.join([r['title'] or '', r.get('description') or '', ' '.join(r.get('keywords') or []), r.get('spatial_text') or '', coltext])
