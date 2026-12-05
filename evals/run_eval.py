@@ -23,12 +23,41 @@ def main():
     ap.add_argument('--modes', default='keyword,vector,hybrid')
     ap.add_argument('--misses', action='store_true')
     ap.add_argument('--sweep', action='store_true', help='hybrid only: try value-matching and reranker settings and compare')
+    ap.add_argument('--sweep-fit', action='store_true', help='hybrid only: compare fit-checklist ranking strengths')
     ap.add_argument('--rerank-only', action='store_true', help='with --sweep: only the baseline and reranker rows')
     a = ap.parse_args()
     db = S.open_db(a.db)
     Q = json.load(open(a.questions, encoding='utf-8'))
     model = None
     results = {}
+    if a.sweep_fit:
+        from fastembed import TextEmbedding
+        model = TextEmbedding(db.execute("SELECT v FROM meta WHERE k='model'").fetchone()[0])
+        # spot checks: (question, start of the title we hope to see near the top)
+        SPOT = [('asthma rates in Ohio', 'PLACES'), ('asthma rates by county in Ohio', 'PLACES'), ('diabetes prevalence by county', 'PLACES'),
+                ('obesity rates by state', 'Nutrition, Physical Activity'), ('drug overdose deaths by county', 'NCHS - Drug Poisoning'),
+                ('binge drinking by county', 'PLACES')]
+        hdr = '%-16s %6s %6s %7s %6s  ' % ('fit setting', 'hit@1', 'hit@5', 'hit@10', 'MRR') + '  '.join('%-9s' % s_[0][:9] for s_ in SPOT)
+        print('Eval questions (hit@k, MRR) and spot checks (rank of the hoped-for dataset in the main list; - = not in top 20)')
+        print(hdr)
+        for w, pool in [(0, False), (0.5, True), (1.0, False), (1.0, True), (1.5, True), (2.0, True)]:
+            S.FIT_WEIGHT, S.FIT_POOL = w, pool
+            c = collections.Counter()
+            for q in Q:
+                if q['category'] == 'no_answer':
+                    continue
+                got = [h['record']['id'] for h in S.search(db, q['question'], 10, 'hybrid', model)[1]]
+                exp = {e['id'] for e in q['expected']}
+                rank = next((i + 1 for i, g in enumerate(got) if g in exp), None)
+                c['n'] += 1; c['h1'] += rank == 1; c['h5'] += bool(rank and rank <= 5); c['h10'] += rank is not None; c['rr'] += 1.0 / rank if rank else 0
+            spots = []
+            for sq, want in SPOT:
+                top = [h['record']['display_title'] for h in S.search(db, sq, 20, 'hybrid', model)[1]]
+                spots.append(next((str(i + 1) for i, t in enumerate(top) if t.startswith(want)), '-'))
+            label = 'off (current)' if w == 0 else 'w %.1f%s' % (w, ' + pool' if pool else '')
+            print('%-16s %6d %6d %7d %6.2f  ' % (label, c['h1'], c['h5'], c['h10'], c['rr'] / c['n']) + '  '.join('%-9s' % x for x in spots), flush=True)
+        print('\nPick the row with the best MRR / hit@5 that also lifts the spot checks.')
+        return
     if a.sweep:
         from fastembed import TextEmbedding
         model = TextEmbedding(db.execute("SELECT v FROM meta WHERE k='model'").fetchone()[0])

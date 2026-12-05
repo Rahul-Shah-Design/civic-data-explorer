@@ -44,67 +44,7 @@ LEVELS = ['national', 'state', 'county', 'city', 'tract', 'block group', 'zip co
           'congressional district', 'metro area', 'neighborhood / ward', 'address / point']
 
 
-KIND_RULES = [
-    ('environmental monitoring', r'ozone|pm2\.?5|air quality|concentration|emissions|water quality|pollen|monitoring station|temperature|precipitation'),
-    ('administrative records', r'inspection|permit|service request|311|incident|arrest|violation|licen[cs]e|calls? for service|filings?|payments?|claims|registration|crash|collision|complaint|citation|enrollment|contracts?|spending|salar'),
-    ('survey or statistical estimates', r'prevalence|estimate|survey|brfss|surveillance|indicator|rate[s]? |rates$|percent|census|acs |american community survey|vital statistics|mortality'),
-    ('facility or location list', r'locations? of|directory|list of|facilities|addresses|points of interest'),
-]
-
-
-def kind_of(r):
-    if r.get('research_like'):
-        return 'single research study'
-    if 'documents_only' in (r.get('access') or []):
-        return 'documents only (no data file)'
-    if r['source'] == 'census':
-        return 'Census statistical table'
-    if r.get('map_type'):
-        return 'map layer (%s)' % r['map_type']
-    text = ((r.get('display_title') or '') + ' ' + (r.get('description') or '')[:300]).lower()
-    for k, rx in KIND_RULES:
-        if re.search(rx, text):
-            return k
-    return 'dataset'
-
-
-def fit_check(r, query, p):
-    """How this dataset fits the question, point by point, from the fields we have."""
-    stems = {w[:5] for w in re.findall(r'[a-z]+', query.lower()) if len(w) >= 4 and w not in ('data', 'rates', 'rate', 'county', 'counties', 'state', 'states', 'with', 'from', 'about')}
-    place_words = {w[:5] for w in re.findall(r'[a-z]+', (p.get('place') or '').lower())}
-    stems -= place_words
-    match = lambda t: bool(stems & {w[:5] for w in re.findall(r'[a-z]+', (t or '').lower()) if len(w) >= 4})
-    fit = {}
-    vals = [v for v in (r.get('contains') or []) if match(v)]
-    cols = [c.get('name') or c.get('field') for c in (r.get('columns') or []) if match((c.get('name') or '') + ' ' + (c.get('description') or ''))]
-    if vals:
-        fit['topic'] = ['yes', 'measured inside the data: "%s"' % vals[0][:90]]
-    elif cols:
-        fit['topic'] = ['yes', 'has a column for it: "%s"' % str(cols[0])[:90]]
-    elif match(r.get('display_title')):
-        fit['topic'] = ['likely', 'named in the title; check what is actually measured']
-    elif match(r.get('description')):
-        fit['topic'] = ['maybe', 'mentioned in the description only']
-    else:
-        fit['topic'] = ['maybe', 'similar in meaning only']
-    lv = r.get('geo_levels') or []
-    if p.get('geo'):
-        fit['geography'] = ['yes', '%s level' % p['geo']] if p['geo'] in lv else (['no', 'has %s level, not %s' % (', '.join(lv[:3]), p['geo'])] if lv else ['unknown', 'level not stated'])
-    else:
-        fit['geography'] = ['info', ', '.join(lv[:4]) + ' level' if lv else 'level not stated']
-    st = r.get('states') or []
-    if p.get('state'):
-        name = p.get('place') or p['state']
-        fit['place'] = ['yes', 'specific to %s' % name] if p['state'] in st else (['yes', 'all states, including %s' % name] if 'US' in st else ['unknown', 'coverage not stated'])
-    cy = r.get('coverage_years') or [None, None]
-    t = ('%s-%s' % (cy[0], cy[1]) if cy[0] != cy[1] else str(cy[0])) if cy[0] else 'years not stated'
-    if r.get('series_count', 1) > 1:
-        t += ', series of %d releases' % r['series_count']
-    fit['time'] = ['no' if r.get('freshness') == 'stale' else 'info', t + (' (not updated in 3+ years)' if r.get('freshness') == 'stale' else '')]
-    acc = r.get('access') or []
-    fit['access'] = (['yes', 'API and download' if {'api', 'download'} <= set(acc) else ('API' if 'api' in acc else 'download')] if {'api', 'download'} & set(acc)
-                     else ['no', 'documents only, no data file'] if 'documents_only' in acc else ['unknown', 'not listed by publisher'])
-    return fit
+kind_of, fit_check = S.kind_of, S.fit_check
 
 
 def _compact(r, why, query='', p=None):

@@ -59,7 +59,74 @@ def _rerank_text(r):
     return '. '.join(p for p in parts if p)[:1200]
 
 
+# Fit-based ranking: how much the fit checklist (topic measured inside, access, ongoing series, geography) moves results.
+# 0 = off. Tuned with: python evals/run_eval.py index/search.db --sweep-fit
+FIT_WEIGHT = 0.0
+FIT_POOL = True  # also consider datasets found only through values inside the data (they rise only on fit evidence)
 QUERY_PREFIX = 'Represent this sentence for searching relevant passages: '  # bge retrieval prefix
+
+
+KIND_RULES = [
+    ('environmental monitoring', r'ozone|pm2\.?5|air quality|concentration|emissions|water quality|pollen|monitoring station|temperature|precipitation'),
+    ('administrative records', r'inspection|permit|service request|311|incident|arrest|violation|licen[cs]e|calls? for service|filings?|payments?|claims|registration|crash|collision|complaint|citation|enrollment|contracts?|spending|salar'),
+    ('survey or statistical estimates', r'prevalence|estimate|survey|brfss|surveillance|indicator|rate[s]? |rates$|percent|census|acs |american community survey|vital statistics|mortality'),
+    ('facility or location list', r'locations? of|directory|list of|facilities|addresses|points of interest'),
+]
+
+
+def kind_of(r):
+    if r.get('research_like'):
+        return 'single research study'
+    if 'documents_only' in (r.get('access') or []):
+        return 'documents only (no data file)'
+    if r['source'] == 'census':
+        return 'Census statistical table'
+    if r.get('map_type'):
+        return 'map layer (%s)' % r['map_type']
+    text = ((r.get('display_title') or '') + ' ' + (r.get('description') or '')[:300]).lower()
+    for k, rx in KIND_RULES:
+        if re.search(rx, text):
+            return k
+    return 'dataset'
+
+
+def fit_check(r, query, p):
+    """How this dataset fits the question, point by point, from the fields we have."""
+    stems = {w[:5] for w in re.findall(r'[a-z]+', query.lower()) if len(w) >= 4 and w not in ('data', 'rates', 'rate', 'county', 'counties', 'state', 'states', 'with', 'from', 'about')}
+    place_words = {w[:5] for w in re.findall(r'[a-z]+', (p.get('place') or '').lower())}
+    stems -= place_words
+    match = lambda t: bool(stems & {w[:5] for w in re.findall(r'[a-z]+', (t or '').lower()) if len(w) >= 4})
+    fit = {}
+    vals = [v for v in (r.get('contains') or []) if match(v)]
+    cols = [c.get('name') or c.get('field') for c in (r.get('columns') or []) if match((c.get('name') or '') + ' ' + (c.get('description') or ''))]
+    if vals:
+        fit['topic'] = ['yes', 'measured inside the data: "%s"' % vals[0][:90]]
+    elif cols:
+        fit['topic'] = ['yes', 'has a column for it: "%s"' % str(cols[0])[:90]]
+    elif match(r.get('display_title')):
+        fit['topic'] = ['likely', 'named in the title; check what is actually measured']
+    elif match(r.get('description')):
+        fit['topic'] = ['maybe', 'mentioned in the description only']
+    else:
+        fit['topic'] = ['maybe', 'similar in meaning only']
+    lv = r.get('geo_levels') or []
+    if p.get('geo'):
+        fit['geography'] = ['yes', '%s level' % p['geo']] if p['geo'] in lv else (['no', 'has %s level, not %s' % (', '.join(lv[:3]), p['geo'])] if lv else ['unknown', 'level not stated'])
+    else:
+        fit['geography'] = ['info', ', '.join(lv[:4]) + ' level' if lv else 'level not stated']
+    st = r.get('states') or []
+    if p.get('state'):
+        name = p.get('place') or p['state']
+        fit['place'] = ['yes', 'specific to %s' % name] if p['state'] in st else (['yes', 'all states, including %s' % name] if 'US' in st else ['unknown', 'coverage not stated'])
+    cy = r.get('coverage_years') or [None, None]
+    t = ('%s-%s' % (cy[0], cy[1]) if cy[0] != cy[1] else str(cy[0])) if cy[0] else 'years not stated'
+    if r.get('series_count', 1) > 1:
+        t += ', series of %d releases' % r['series_count']
+    fit['time'] = ['no' if r.get('freshness') == 'stale' else 'info', t + (' (not updated in 3+ years)' if r.get('freshness') == 'stale' else '')]
+    acc = r.get('access') or []
+    fit['access'] = (['yes', 'API and download' if {'api', 'download'} <= set(acc) else ('API' if 'api' in acc else 'download')] if {'api', 'download'} & set(acc)
+                     else ['no', 'documents only, no data file'] if 'documents_only' in acc else ['unknown', 'not listed by publisher'])
+    return fit
 
 
 def parse(q):
@@ -171,6 +238,9 @@ def search(db, q, n=10, mode='hybrid', model=None, overrides=None):
                             ranks[rid]['val_text'] = text
                     elif rid not in inside_hits:
                         inside_hits[rid] = (dist, text)  # kept aside: shown as 'found inside the data', not mixed into the ranking
+    if FIT_WEIGHT > 0 and FIT_POOL:
+        for rid in list(inside_hits)[:40]:
+            ranks.setdefault(rid, {}).setdefault('pool', 300)  # weak base score; only fit evidence can lift it
     if not ranks and not inside_hits:
         return p, [], 0, []
     ids = list(ranks)
@@ -182,10 +252,11 @@ def search(db, q, n=10, mode='hybrid', model=None, overrides=None):
     out, hidden = [], 0
     for rid, rk in ranks.items():
         r = recs[rid]
-        score = sum((VAL_WEIGHT if k == 'val' else 1.0) / (60 + v) for k, v in rk.items() if k != 'val_text')
+        score = sum((VAL_WEIGHT if k == 'val' else 1.0) / (60 + v) for k, v in rk.items() if k not in ('val_text',))
         why = []
         if 'all' in rk: why.append('contains all your key words')
         if 'val' in rk: why.append('has data on "%s"' % rk['val_text'][:80])
+        if 'pool' in rk and len(rk) == 1: why.append('found inside the data')
         if 'kw' in rk and 'vec' in rk: why.append('matches your words and meaning')
         elif 'kw' in rk or 'all' in rk: why.append('matches your words')
         elif 'vec' in rk: why.append('similar in meaning')
@@ -218,6 +289,15 @@ def search(db, q, n=10, mode='hybrid', model=None, overrides=None):
         if p['map'] and r.get('map_type'): score *= 1.3; why.append('map data')
         if r.get('supporting_file'): score *= 0.5
         score *= 1 + 0.07 * math.log1p(r.get('popularity') or 0)  # well-used datasets rank higher
+        if FIT_WEIGHT > 0:
+            fit = fit_check(r, q, p)
+            w = FIT_WEIGHT
+            score *= {'yes': 1 + 0.6 * w, 'likely': 1.0, 'maybe': 1 - 0.25 * w}.get(fit['topic'][0], 1.0)
+            if fit['topic'][0] == 'yes' and fit['topic'][1].startswith('measured inside'):
+                why.append('measures your topic inside the data')
+            if fit['access'][1] == 'API and download': score *= 1 + 0.1 * w
+            if r.get('series_count', 1) > 1: score *= 1 + 0.1 * w
+            if fit['geography'][0] == 'no': score *= 1 - 0.3 * w
         out.append((score, r, why, rk))
     out.sort(key=lambda x: -x[0])
     if RERANK_MODEL and len(out) > 1:
