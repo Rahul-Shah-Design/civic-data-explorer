@@ -7,7 +7,7 @@ Tools:
   search_datasets  find public datasets for a plain-language question, with optional filters
   get_dataset      full details for one result: description, columns, coverage, access links, caveats
 """
-import json, os, sys
+import json, os, re, sys
 os.environ.setdefault('HF_HUB_DISABLE_SYMLINKS_WARNING', '1')
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -44,7 +44,7 @@ LEVELS = ['national', 'state', 'county', 'city', 'tract', 'block group', 'zip co
           'congressional district', 'metro area', 'neighborhood / ward', 'address / point']
 
 
-def _compact(r, why):
+def _compact(r, why, query=''):
     cy = r.get('coverage_years') or [None, None]
     out = {
         'id': r['id'],
@@ -64,7 +64,11 @@ def _compact(r, why):
     if r.get('columns'):
         out['column_count'] = len(r['columns'])
     if r.get('contains'):
-        out['contains'] = r['contains'][:8]
+        # values that match the question first (e.g. 'Current asthma among adults'), then the rest
+        stems = {w[:5] for w in re.findall(r'[a-z]+', query.lower()) if len(w) >= 4}
+        hit = [v for v in r['contains'] if stems & {w[:5] for w in re.findall(r'[a-z]+', v.lower()) if len(w) >= 4}]
+        rest = [v for v in r['contains'] if v not in hit and len(v) > 3 and not re.fullmatch(r'(yes|no|excellent|good|fair|poor|other|unknown)', v.lower())]
+        out['contains'] = (hit + rest)[:8]
     if r.get('research_like'):
         out['note'] = 'Looks like data from a single research study, not an ongoing data series.'
     return out
@@ -102,10 +106,10 @@ def search_datasets(query: str, state: str | None = None, level: str | None = No
         'understood': {k: v for k, v in {'state': p['state'], 'level': p['geo'], 'years': p['years'],
                                           'wants_map_data': p['map'] or None}.items() if v},
         'hidden_by_filters': hidden,
-        'results': [_compact(h['record'], h['why']) for h in hits],
+        'results': [_compact(h['record'], h['why'], query) for h in hits],
     }
     if inside:
-        res['found_inside_data'] = [_compact(h['record'], h['why']) for h in inside]
+        res['found_inside_data'] = [_compact(h['record'], h['why'], query) for h in inside]
     if not hits:
         res['note'] = 'No matching datasets. Try broader words, drop a filter, or tell the user none was found.'
     return json.dumps(res, ensure_ascii=False)
