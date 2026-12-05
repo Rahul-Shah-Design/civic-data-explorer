@@ -193,7 +193,7 @@ def search(db, q, n=10, mode='hybrid', model=None, overrides=None):
         if p['state']:
             if st and p['state'] not in st and 'US' not in st:
                 hidden += 1; continue
-            if p['state'] in st:
+            if p['state'] in st and not r.get('research_like'):  # a study done in Ohio is not Ohio's data
                 score *= 1.5; why.append('specific to ' + (p['place'] or p['state']))
             elif 'US' in st:
                 why.append('covers all states')
@@ -209,7 +209,7 @@ def search(db, q, n=10, mode='hybrid', model=None, overrides=None):
         if 'documents_only' in acc: score *= 0.55
         elif 'unknown' in acc: score *= 0.75
         if r.get('freshness') == 'stale': score *= 0.85
-        if r.get('research_like'): score *= 0.6
+        if r.get('research_like'): score *= 0.35; why.append('single research study')
         kind = (r.get('census') or {}).get('kind')
         if kind == 'imputation': score *= 0.4
         elif kind == 'race_iteration': score *= 0.8
