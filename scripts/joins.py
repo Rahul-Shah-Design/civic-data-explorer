@@ -2,7 +2,7 @@
 
 Used by the web UI, the JSON API and the MCP server.
 """
-import json, re
+import json, math, re
 
 # Keys that make a real row-by-row join, best first. Names (county name, city) and years are weaker.
 STRONG = ['tract', 'block_group', 'county_fips', 'zip', 'school_id', 'hospital_id', 'npi', 'state_fips', 'state_abbr']
@@ -166,3 +166,184 @@ def key_overview(db):
     kt = key_types(db)
     rows = db.execute('SELECT key_type, count(DISTINCT rec) FROM keys GROUP BY key_type ORDER BY 2 DESC').fetchall()
     return [{'key_type': k, 'label': kt.get(k, {}).get('label', k), 'joins_on': kt.get(k, {}).get('joins_on'), 'datasets': n} for k, n in rows]
+
+
+# ---------------- Variables: pick measures from different datasets and find what connects them ----------------
+# Key types grouped into "levels" a join can happen at. A finer level can roll up to a coarser one.
+LEVEL_OF = {'block_group': 'block group', 'tract': 'census tract', 'county_fips': 'county', 'county_name': 'county (by name)',
+            'state_fips': 'state', 'state_abbr': 'state', 'state_name': 'state', 'zip': 'ZIP code', 'place': 'city / place',
+            'school_id': 'school or district', 'hospital_id': 'hospital', 'npi': 'clinician'}
+ROLLS_UP = {'block group': ['census tract', 'county', 'state'], 'census tract': ['county', 'state'], 'county': ['state'],
+            'county (by name)': ['state'], 'city / place': ['state'], 'ZIP code': [], 'school or district': [], 'hospital': [], 'clinician': []}
+LEVEL_ORDER = ['block group', 'census tract', 'ZIP code', 'school or district', 'hospital', 'clinician', 'city / place', 'county', 'county (by name)', 'state']
+
+
+def _rec_keys(db, rec):
+    out = {}
+    for kt, field, conf, note, via in db.execute('SELECT key_type, field, confidence, note, via FROM keys WHERE rec = ?', (rec,)):
+        lvl = LEVEL_OF.get(kt)
+        if lvl and lvl not in out:
+            out[lvl] = {'key_type': kt, 'column': field, 'confidence': conf, 'note': note, 'via': via}
+    has_year = db.execute("SELECT 1 FROM keys WHERE rec = ? AND key_type = 'year'", (rec,)).fetchone() is not None
+    return out, has_year
+
+
+def _reachable(levels):
+    r = set(levels)
+    for l in levels:
+        r |= set(ROLLS_UP.get(l, []))
+    return r
+
+
+def _var_from_id(db, vid):
+    kind, rec, rest = vid.split(':', 2)
+    rec = int(rec)
+    if kind == 'col':
+        row = db.execute('SELECT field, name, description, example FROM cols WHERE rec = ? AND field = ?', (rec, rest)).fetchone()
+        if not row:
+            return None
+        label = row[1] if row[1] and row[1] != row[0] else row[0]
+        return {'id': vid, 'rec': rec, 'kind': 'column', 'column': row[0], 'label': label, 'description': row[2], 'example': row[3]}
+    if kind == 'val':
+        row = db.execute('SELECT text FROM vals WHERE vid = ?', (int(rest),)).fetchone()
+        if not row:
+            return None
+        return {'id': vid, 'rec': rec, 'kind': 'value', 'column': None, 'label': row[0],
+                'description': 'Rows where a category column equals this value (long-format data: filter first, then use the value column)'}
+    return None
+
+
+def _var_card(db, v, keys=None, has_year=None):
+    s = _rec_summary(db, v['rec'])
+    if keys is None:
+        keys, has_year = _rec_keys(db, v['rec'])
+    return {**{k: v[k] for k in ('id', 'kind', 'label', 'column', 'description') if k in v}, 'example': v.get('example'),
+            'dataset': {k: s[k] for k in ('id', 'title', 'publisher', 'covers', 'years', 'freshness')},
+            'levels': sorted(keys, key=lambda l: LEVEL_ORDER.index(l) if l in LEVEL_ORDER else 99), 'has_year_column': has_year}
+
+
+def search_variables(db, query, picked=(), limit=25):
+    """Variables (columns, or values inside long-format data) matching the query. If variables are already picked,
+    only variables that can connect to ALL of them are returned, with the level they would join at."""
+    words = [w for w in re.findall(r'[a-z0-9]+', query.lower()) if len(w) > 1]
+    if not words:
+        return {'results': []}
+    picked_vars = [v for v in (_var_from_id(db, x) for x in picked) if v]
+    shared = None
+    picked_states = None
+    picked_national = False
+    for v in picked_vars:
+        picked_national = picked_national or 'US' in (_rec_summary(db, v['rec'])['covers'] or '')
+        k, _ = _rec_keys(db, v['rec'])
+        shared = _reachable(k) if shared is None else shared & _reachable(k)
+        st = set((_rec_summary(db, v['rec'])['covers'] or '').split(',')) - {''}
+        if st and 'US' not in st:
+            picked_states = st if picked_states is None else picked_states & st
+    cands, per_rec = [], {}
+    q = ' AND '.join('"%s"' % w for w in words)
+    for cid, rec, field, name, desc, kt, ex in db.execute(
+            '''SELECT c.cid, c.rec, c.field, c.name, c.description, c.key_type, c.example FROM cols_fts f JOIN cols c ON c.cid = f.rowid
+               WHERE cols_fts MATCH ? AND c.key_type IS NULL ORDER BY bm25(cols_fts, 2.0, 3.0, 1.0, 0.5) LIMIT 3000''', (q,)):
+        if field in ('NAME', 'GEO_ID', 'ucgid'):
+            continue
+        per_rec[rec] = per_rec.get(rec, 0) + 1
+        if per_rec[rec] > 3:
+            continue  # at most 3 columns per dataset, so one wide table doesn't fill the list
+        cands.append({'id': 'col:%d:%s' % (rec, field), 'rec': rec, 'kind': 'column', 'column': field,
+                      'label': name if name and name != field else field, 'description': desc, 'example': ex})
+    if db.execute("SELECT count(*) FROM sqlite_master WHERE name='vals'").fetchone()[0]:
+        like = [('%' + w + '%') for w in words]
+        sql = 'SELECT vid, text, rowids FROM vals WHERE ' + ' AND '.join(['lower(text) LIKE ?'] * len(like)) + ' LIMIT 200'
+        for vid, text, rowids in db.execute(sql, like):
+            for rec in json.loads(rowids)[:5]:
+                cands.append({'id': 'val:%d:%d' % (rec, vid), 'rec': rec, 'kind': 'value', 'column': None, 'label': text,
+                              'description': 'A category value inside the data: filter rows to it, then use the value column'})
+    out, seen, hidden = [], set(), 0
+    for v in cands:
+        if v['id'] in seen or v['id'] in picked:
+            continue
+        seen.add(v['id'])
+        s = _rec_summary(db, v['rec'])
+        if s['research_like']:
+            continue
+        keys, has_year = _rec_keys(db, v['rec'])
+        card = _var_card(db, v, keys, has_year)
+        if shared is not None:
+            common = _reachable(keys) & shared
+            st = set((s['covers'] or '').split(',')) - {''}
+            if not common or (picked_states and st and 'US' not in st and not (st & picked_states)):
+                hidden += 1
+                continue
+            card['joins_at'] = sorted(common, key=lambda l: LEVEL_ORDER.index(l) if l in LEVEL_ORDER else 99)
+        elif not keys:
+            card['note'] = 'No join keys detected; this variable cannot be connected to others yet.'
+        lab = (v['label'] or '').lower()
+        label_fit = sum(1 for w in words if w in lab) / len(words) - 0.02 * max(0, len(lab.split()) - 8)  # on-topic, short labels first
+        card['_score'] = ((2 if keys else 0) + (1 if v['kind'] == 'value' else 0) + 0.3 * math.log1p(s['popularity'])
+                          + (1.0 if 'US' in (s['covers'] or '') else 0) + (1.0 if s['source'] == 'census' else 0) + 1.5 * label_fit
+                          + (0.3 if s['freshness'] == 'current' else -0.3 if s['freshness'] == 'stale' else 0)
+                          - (1.0 if picked_national and 'US' not in (s['covers'] or '') else 0))  # nationwide picks pair best with nationwide data
+        out.append(card)
+    out.sort(key=lambda c: -c['_score'])
+    for c in out:
+        c.pop('_score')
+    return {'query': query, 'picked': len(picked_vars), 'shared_levels': sorted(shared, key=lambda l: LEVEL_ORDER.index(l) if l in LEVEL_ORDER else 99) if shared is not None else None,
+            'hidden_not_connectable': hidden, 'results': out[:limit]}
+
+
+def pair_variables(db, ids):
+    """How a set of picked variables connects: the best common level, which column to join on in each dataset,
+    roll-ups needed, years overlap, and warnings."""
+    vars_ = [v for v in (_var_from_id(db, x) for x in ids) if v]
+    if len(vars_) < 2:
+        return {'error': 'pick at least two variables'}
+    info = []
+    shared = None
+    for v in vars_:
+        keys, has_year = _rec_keys(db, v['rec'])
+        info.append((v, keys, has_year))
+        shared = _reachable(keys) if shared is None else shared & _reachable(keys)
+    if not shared:
+        return {'variables': [_var_card(db, v, k, y) for v, k, y in info], 'bridge': None,
+                'message': 'These variables share no geography or ID that we can detect, so they cannot be joined directly.'}
+    ordered = sorted(shared, key=lambda l: LEVEL_ORDER.index(l) if l in LEVEL_ORDER else 99)
+    best = ordered[0]
+    rows, warnings = [], []
+    yrs = []
+    for v, keys, has_year in info:
+        card = _var_card(db, v, keys, has_year)
+        if best in keys:
+            k = keys[best]
+            how = {'join_column': k['column'], 'confidence': k['confidence'], 'rollup': None}
+            if k.get('note'):
+                warnings.append('%s: %s' % (card['dataset']['title'][:60], k['note']))
+            if k.get('via') and k['confidence'] == 'Census API':
+                how['join_column'] = 'GEO_ID (Census API, request &for=%s:*)' % best.replace('census ', '')
+        else:
+            finer = next((l for l in LEVEL_ORDER if l in keys and best in ROLLS_UP.get(l, [])), None)
+            k = keys.get(finer, {})
+            how = {'join_column': k.get('column'), 'confidence': k.get('confidence'),
+                   'rollup': 'Aggregate from %s to %s first (sum counts; for rates, weight by population)' % (finer, best)}
+        if v['kind'] == 'value':
+            how['filter'] = 'Keep only rows where the category is "%s"' % v['label'][:80]
+        card['how'] = how
+        y = (card['dataset']['years'] or '')
+        m = re.findall(r'\d{4}', y)
+        if m:
+            yrs.append((int(m[0]), int(m[-1])))
+        rows.append(card)
+    if len(yrs) == len(rows):
+        lo, hi = max(a for a, _ in yrs), min(b for _, b in yrs)
+        year_note = 'Years overlap: %d-%d' % (lo, hi) if lo <= hi else 'No overlapping years (%s): compare different years with care' % ', '.join('%d-%d' % p for p in yrs)
+    else:
+        year_note = 'Some datasets do not state their years; check before comparing.'
+    if best in ('census tract', 'block group'):
+        warnings.append('Census tract boundaries changed in 2020; use matching vintages or a Census crosswalk.')
+    if best in ('county', 'census tract', 'ZIP code', 'state'):
+        warnings.append('Keep geographic codes as text so leading zeros survive (01001, not 1001).')
+    if best == 'county (by name)':
+        warnings.append('Joining on county names: match on state + name and expect spelling differences.')
+    if all(y for _, _, y in info):
+        warnings.append('Every dataset has a year column: join on year too, or pick one year from each.')
+    return {'variables': rows, 'bridge': {'level': best, 'other_levels': ordered[1:]}, 'years': year_note, 'warnings': warnings,
+            'caution': 'Linked values show areas side by side. A relationship between area averages does not show cause, or that it holds for individuals.'}

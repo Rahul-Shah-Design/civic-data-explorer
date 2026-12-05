@@ -59,6 +59,13 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--red)}
 .warn{font-size:13px;border-left:3px solid var(--red);padding:2px 0 2px 10px;margin:4px 0}
 .pick{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:8px 10px;margin-bottom:6px}
 .pick small{color:var(--mute)}
+.var{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.var b{font-weight:600}.var .k{font-size:12px;color:var(--mute);border:1px solid var(--line);padding:0 6px;margin-left:6px}
+.add{background:var(--ink);color:var(--bg);border:0;padding:0 14px;min-height:36px;font-weight:600}
+.vchip{background:var(--panel);border:1px solid var(--line);padding:4px 6px 4px 10px;display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.vchip button{min-height:26px;min-width:26px;border:0;background:none;color:var(--mute);font-size:16px}
+.bridge{font:600 20px/1.3 'Source Serif 4',Georgia,serif;margin:6px 0 10px}
+.bridge .lvl{background:var(--slate);color:var(--bg);padding:1px 10px;border-radius:12px;font:600 14px Inter,sans-serif;vertical-align:middle}
 @media(max-width:700px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
@@ -88,6 +95,18 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--red)}
   <div id="cout"><p class="empty">Which datasets have a column for what you need?</p></div>
  </section>
  <section class="panel" id="p-join" hidden>
+  <h2 style="font:600 22px/1.2 'Source Serif 4',Georgia,serif;margin:0 0 4px">Combine variables</h2>
+  <p class="note" style="margin-top:0">Pick a variable, then another. We only show variables that can connect to everything you've picked, and explain the bridge: which place or ID ties them together, which column to join on, and what to watch out for.</p>
+  <form id="vf" style="display:flex;gap:8px;flex-wrap:wrap">
+   <input id="vq" class="in" type="search" placeholder="Add a variable, e.g. asthma, median household income, evictions" aria-label="Variable to add">
+   <button class="go">Find variable</button>
+  </form>
+  <div class="tries" id="vtries"></div>
+  <div id="vpicked" class="trail" style="margin-top:14px"></div>
+  <div id="vconnect"></div>
+  <div id="vout"></div>
+  <details style="margin-top:28px"><summary style="cursor:pointer;font-weight:600">Or explore one dataset's join keys</summary>
+  <div style="margin-top:12px">
   <p class="note" style="margin-top:0">Pick a starting dataset. We find its key columns (county FIPS, ZIP, census tract, IDs) and every dataset that shares them. Click a partner to hop to it and keep building a trail.</p>
   <form id="jf" style="display:flex;gap:8px;flex-wrap:wrap">
    <input id="jq" class="in" type="search" placeholder="Start from a dataset, e.g. PLACES county asthma" aria-label="Starting dataset">
@@ -97,6 +116,7 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--red)}
   <div id="jtrail" class="trail" style="margin-top:14px"></div>
   <div id="jtopic" hidden style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px"><input id="jt" class="in" style="font-size:15px;padding:8px 12px" placeholder="Only partners about… e.g. income, air quality" aria-label="Partner topic"><button class="chip" id="jtgo" type="button">Filter partners</button></div>
   <div id="jout"><p class="empty">Try: <button class="linkbtn" type="button" id="jdemo">PLACES county health data</button></p></div>
+ </div></details>
  </section>
  <p class="note">Everything comes from your local index. Key columns marked "name only" were recognized from the column name without seeing values; check them before joining.</p>
 </div>
@@ -193,6 +213,49 @@ async function colSearch() {
    <button class="linkbtn" data-join="${esc(r.id)}" data-title="${esc(r.title)}">Find joins for this dataset</button></article>`).join('');
 }
 $('cout').onclick = e => { const jb = e.target.closest('[data-join]'); if (jb) startJoin(jb.dataset.join, jb.dataset.title, true); };
+
+// ---------- Combine variables ----------
+let picks = [];  // {id, label, dataset}
+const VTRIES = ['asthma', 'median household income', 'poverty', 'eviction', 'air quality', 'overdose deaths'];
+$('vtries').innerHTML = VTRIES.map(t => `<button class="chip" type="button">${esc(t)}</button>`).join('');
+$('vtries').onclick = e => { if (e.target.matches('.chip')) { $('vq').value = e.target.textContent; varSearch(); } };
+$('vf').onsubmit = e => { e.preventDefault(); varSearch(); };
+async function varSearch() {
+  const q = $('vq').value.trim(); if (!q) return;
+  $('vout').innerHTML = '<p class="empty">Looking for variables…</p>';
+  const d = await (await fetch('/api/variables?' + new URLSearchParams({q, n: 20, picked: picks.map(p => p.id).join('|')}))).json();
+  if (d.error) { $('vout').innerHTML = `<p class="empty">${esc(d.error)}</p>`; return; }
+  const head = picks.length ? `<p class="note">Showing variables that can connect to ${picks.length === 1 ? 'your pick' : 'all ' + picks.length + ' picks'}${d.shared_levels ? ' (shared levels: ' + esc(d.shared_levels.join(', ')) + ')' : ''}.${d.hidden_not_connectable ? ' ' + d.hidden_not_connectable + ' others matched but cannot connect.' : ''}</p>` : '';
+  if (!d.results.length) { $('vout').innerHTML = head + '<p class="empty">No connectable variables found. Try other words.</p>'; return; }
+  $('vout').innerHTML = head + d.results.map(v => `<div class="var"><div><b>${esc(v.label)}</b><span class="k">${v.kind === 'value' ? 'measure inside the data' : 'column'}</span>
+    <div class="conf">${esc(v.dataset.title)} · ${esc(v.dataset.publisher || '')} · covers ${esc(v.dataset.covers || '?')}${v.dataset.years ? ' · ' + esc(v.dataset.years) : ''}</div>
+    <div class="conf">${v.joins_at ? 'Connects at: ' + v.joins_at.map(l => `<span class="key">${esc(l)}</span>`).join(' ') : (v.levels.length ? 'Levels: ' + v.levels.map(l => `<span class="key">${esc(l)}</span>`).join(' ') : esc(v.note || 'No join keys detected'))}</div></div>
+    <button class="add" type="button" data-add="${esc(v.id)}" data-label="${esc(v.label)}" data-ds="${esc(v.dataset.title)}" ${!v.levels.length ? 'disabled title="No join keys"' : ''}>Add</button></div>`).join('');
+}
+$('vout').onclick = e => {
+  const b = e.target.closest('[data-add]'); if (!b) return;
+  picks.push({id: b.dataset.add, label: b.dataset.label, dataset: b.dataset.ds});
+  $('vq').value = ''; $('vout').innerHTML = '<p class="note">Added. Search for another variable to connect.</p>';
+  drawPicks();
+};
+function drawPicks() {
+  $('vpicked').innerHTML = picks.length ? '<b>Your variables:</b>' + picks.map((p, i) => `${i ? '<span>×</span>' : ''}<span class="vchip" title="${esc(p.dataset)}">${esc(p.label.slice(0, 50))}<button type="button" data-rm="${i}" aria-label="Remove">×</button></span>`).join('') : '';
+  connect();
+}
+$('vpicked').onclick = e => { const b = e.target.closest('[data-rm]'); if (!b) return; picks.splice(+b.dataset.rm, 1); drawPicks(); };
+async function connect() {
+  if (picks.length < 2) { $('vconnect').innerHTML = ''; return; }
+  $('vconnect').innerHTML = '<p class="note">Working out the bridge…</p>';
+  const d = await (await fetch('/api/connect?' + new URLSearchParams({ids: picks.map(p => p.id).join('|')}))).json();
+  if (!d.bridge) { $('vconnect').innerHTML = `<div class="keybox"><p class="warn">${esc(d.message || d.error || 'These cannot be connected.')}</p></div>`; return; }
+  const names = d.variables.map(v => esc(v.label.slice(0, 40)));
+  $('vconnect').innerHTML = `<div class="keybox">
+   <p class="bridge">${names.join(` <span class="lvl">${esc(d.bridge.level)}</span> `)}</p>
+   <p class="note" style="margin:0 0 8px">Joined at the <b>${esc(d.bridge.level)}</b> level${d.bridge.other_levels.length ? ' (also possible: ' + esc(d.bridge.other_levels.join(', ')) + ')' : ''}. ${esc(d.years)}.</p>
+   <div class="scroll"><table><tr><th>Variable</th><th>Dataset</th><th>Join on</th><th>Steps</th></tr>${d.variables.map(v => `<tr><td><b>${esc(v.label)}</b>${v.column ? `<div class="conf"><code>${esc(v.column)}</code></div>` : ''}</td><td>${esc(v.dataset.title)}<div class="conf">${esc(v.dataset.publisher || '')} · ${esc(v.dataset.years || 'years not stated')}</div></td><td><code>${esc(v.how.join_column || '?')}</code><div class="conf">${esc(v.how.confidence || '')}</div></td><td class="conf">${[v.how.filter, v.how.rollup].filter(Boolean).map(esc).join('<br>') || 'none'}</td></tr>`).join('')}</table></div>
+   ${d.warnings.map(w => `<p class="warn">${esc(w)}</p>`).join('')}
+   <p class="note" style="margin-top:10px">${esc(d.caution)}</p></div>`;
+}
 
 // ---------- Join datasets ----------
 let trail = [];

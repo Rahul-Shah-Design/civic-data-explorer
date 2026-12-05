@@ -210,5 +210,35 @@ def find_joinable(id: str, key_type: str | None = None, topic: str | None = None
     return json.dumps(J.find_joinable(db, id, key_type, topic, max(1, min(limit, 30))), ensure_ascii=False)
 
 
+@server.tool()
+def find_variables(query: str, picked: list[str] | None = None, limit: int = 15) -> str:
+    """Find variables (a column, or a measure stored as a value inside long-format data such as CDC PLACES'
+    "Current asthma among adults") across all datasets. Pass the ids of variables already picked to get only
+    variables that can be joined with ALL of them, and the geographic level they would join at.
+
+    Args:
+        query: What the variable measures, e.g. "asthma", "median household income", "eviction filings".
+        picked: Variable ids already chosen (from earlier find_variables results).
+        limit: 1 to 30.
+    """
+    if not J.has_tables(db):
+        return json.dumps({'error': 'column index not built; run scripts/build_columns.py'})
+    return json.dumps(J.search_variables(db, query, picked or [], max(1, min(limit, 30))), ensure_ascii=False)
+
+
+@server.tool()
+def connect_variables(ids: list[str]) -> str:
+    """Explain how two or more variables (ids from find_variables) can be joined: the finest shared level
+    (tract, county, state, ZIP...), the column to join on in each dataset, filters for long-format data,
+    roll-ups needed, overlapping years, and format warnings.
+
+    Args:
+        ids: Two or more variable ids.
+    """
+    if not J.has_tables(db):
+        return json.dumps({'error': 'column index not built; run scripts/build_columns.py'})
+    return json.dumps(J.pair_variables(db, ids), ensure_ascii=False)
+
+
 if __name__ == '__main__':
     server.run('stdio')

@@ -50,6 +50,16 @@ def api_joinable(id: str, key_type: str | None = None, topic: str | None = None,
     return JSONResponse(json.loads(M.find_joinable(id, key_type, topic, n)))
 
 
+@app.get('/api/variables')
+def api_variables(q: str, picked: str = '', n: int = Query(20, ge=1, le=40)):
+    return JSONResponse(json.loads(M.find_variables(q, [x for x in picked.split('|') if x], n)))
+
+
+@app.get('/api/connect')
+def api_connect(ids: str):
+    return JSONResponse(json.loads(M.connect_variables([x for x in ids.split('|') if x])))
+
+
 @app.get('/api/keys')
 def api_keys():
     return JSONResponse(J.key_overview(M.db) if J.has_tables(M.db) else [])
