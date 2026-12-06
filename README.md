@@ -83,7 +83,7 @@ python scripts/search.py index/search.db "..." --mode keyword   # or vector, hyb
 }
 ```
 
-3. Fully quit and reopen Claude Desktop. The tools `search_datasets` and `get_dataset` appear under the tools menu.
+3. Fully quit and reopen Claude Desktop. Six tools appear under the tools menu: `search_datasets`, `get_dataset`, `search_columns`, `find_joinable`, `find_variables`, `connect_variables`. If you see fewer, Claude Desktop is still running an old copy: quit it from the system tray (not just the window) and reopen.
 
 ## Update an existing index without rebuilding
 

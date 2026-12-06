@@ -139,7 +139,7 @@ async function run() {
   try { d = await (await fetch('/api/search?' + p)).json(); } catch (e) { $('out').innerHTML = '<p class="empty">Search failed. Is the server running?</p>'; return; }
   const u = d.understood || {};
   const toks = [u.state && ['Place', u.state], u.level && ['Level', u.level], u.years && ['Years', u.years.join(' to ')], u.wants_map_data && ['Wants', 'map data']].filter(Boolean);
-  $('und').innerHTML = `<div class="und"><b>Understood:</b>${toks.length ? toks.map(([k, v]) => `<span class="tok">${esc(k)}: ${esc(v)}</span>`).join('') : '<span class="tok">topic only</span>'}${d.hidden_by_filters ? `<span>${d.hidden_by_filters} hidden for a different place or older years</span>` : ''}</div>`;
+  $('und').innerHTML = `<div class="und"><b>Understood:</b>${toks.length ? toks.map(([k, v]) => `<span class="tok">${esc(k)}: ${esc(v)}</span>`).join('') : '<span class="tok">topic only</span>'}${d.hidden_by_filters ? `<span>${d.hidden_by_filters.count} hidden: ${esc(Object.entries(d.hidden_by_filters.because || {}).map(([k, v]) => v + ' ' + k).join(', '))}</span>` : ''}</div>`;
   if (!d.results || !d.results.length) { $('out').innerHTML = '<p class="empty">No matching datasets. Try broader words.</p>'; return; }
   $('out').innerHTML = d.results.map(card).join('') + (d.found_inside_data && d.found_inside_data.length ? '<h2 style="font:600 18px/1.2 Inter,sans-serif;margin:24px 0 4px">Also found inside the data</h2><p class="note">These titles don\'t mention your topic, but their contents do.</p>' + d.found_inside_data.map(card).join('') : '');
 }

@@ -80,7 +80,18 @@ def _compact(r, why, query='', p=None):
     return out
 
 
-@server.tool()
+def clean_desc(t, n):
+    """Strip HTML and cut at a sentence end instead of mid-word."""
+    import html
+    t = html.unescape(re.sub(r'<[^>]+>', ' ', t or ''))
+    t = re.sub(r'\s+', ' ', t).strip()
+    if len(t) <= n:
+        return t
+    cut = t[:n]
+    end = max(cut.rfind('. '), cut.rfind('.\n'))
+    return (cut[:end + 1] if end > n * 0.5 else cut.rsplit(' ', 1)[0] + '...')
+
+
 def _slim(c):
     """Short form of a result for agents: everything needed to choose, nothing else."""
     fit = c.get('fit') or {}
@@ -94,6 +105,7 @@ def _slim(c):
     return out
 
 
+@server.tool()
 def search_datasets(query: str, state: str | None = None, level: str | None = None,
                     year_from: int | None = None, year_to: int | None = None, limit: int = 5, detail: bool = False) -> str:
     """Find US public datasets that can answer a question, in plain language.
@@ -115,7 +127,7 @@ def search_datasets(query: str, state: str | None = None, level: str | None = No
     Returns JSON: what the query was understood as, how many results filters removed, and ranked results
     with coverage, freshness, access type, why each matched, a 'kind' (survey estimates, administrative records,
     environmental monitoring, research study...) and a 'fit' checklist (topic, geography, place, time, access) to compare results. 'found_inside_data' lists extra datasets whose
-    titles don't mention the topic but whose contents do (e.g. a health survey with an asthma measure): check them too.
+    titles don't mention the topic but whose contents do (e.g. a health survey with an asthma measure); only with detail=true.
     Use get_dataset(id) for details.
     """
     if level and level not in LEVELS:
@@ -128,7 +140,7 @@ def search_datasets(query: str, state: str | None = None, level: str | None = No
     res = {
         'understood': {k: v for k, v in {'state': p['state'], 'level': p['geo'], 'years': p['years'],
                                           'wants_map_data': p['map'] or None}.items() if v},
-        'hidden_by_filters': hidden,
+        'hidden_by_filters': ({'count': hidden, 'because': p.get('hidden_reasons')} if hidden else 0),
         'results': [_compact(h['record'], h['why'], query, p) for h in hits],
     }
     if inside:
@@ -136,7 +148,8 @@ def search_datasets(query: str, state: str | None = None, level: str | None = No
     if not detail:
         res['results'] = [_slim(c) for c in res['results']]
         if res.get('found_inside_data'):
-            res['found_inside_data'] = [_slim(c) for c in res['found_inside_data']]
+            n = len(res.pop('found_inside_data'))
+            res['more'] = '%d more datasets mention this topic only inside their values; call again with detail=true to see them' % n
         if not res['hidden_by_filters']:
             res.pop('hidden_by_filters')
     if not hits:
@@ -144,7 +157,6 @@ def search_datasets(query: str, state: str | None = None, level: str | None = No
     return json.dumps(res, ensure_ascii=False)
 
 
-@server.tool()
 def _long_format_warning(r):
     """Long-format health data often repeats each row per value type (crude vs age-adjusted, percent vs count)."""
     cols = {(c.get('field') or '').lower() for c in (r.get('columns') or [])}
@@ -156,6 +168,7 @@ def _long_format_warning(r):
     return None
 
 
+@server.tool()
 def get_dataset(id: str, detail: bool = False) -> str:
     """Details for one dataset from search_datasets: description, coverage, columns, links and caveats.
     detail=false (default) trims to the first 25 columns and 2 sample rows; detail=true returns everything.
@@ -175,7 +188,7 @@ def get_dataset(id: str, detail: bool = False) -> str:
         'original_title': r['title'] if r['title'] != r['display_title'] else None,
         'publisher': r.get('publisher'),
         'source': r['source'],
-        'description': (r.get('description') or '')[:1500],
+        'description': clean_desc(r.get('description'), 1500),
         'covers': r.get('states'),
         'levels': r.get('geo_levels'),
         'years': cy if cy[0] else None,
@@ -205,7 +218,7 @@ def get_dataset(id: str, detail: bool = False) -> str:
         ] if c] or None,
     }
     if not detail:
-        out['description'] = (out.get('description') or '')[:600]
+        out['description'] = clean_desc(r.get('description'), 600)
         out['columns'] = [{'field': c.get('field'), **({'name': c['name']} if c.get('name') and c.get('name') != c.get('field') else {}),
                            **({'about': c['description'][:90]} if c.get('description') else {})} for c in (out.get('columns') or [])[:25]] or None
         out['more_columns'] = max(0, len(r.get('columns') or []) - 25) or None

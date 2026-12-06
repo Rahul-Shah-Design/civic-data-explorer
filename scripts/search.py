@@ -23,6 +23,7 @@ STATES = {'alabama':'AL','alaska':'AK','arizona':'AZ','arkansas':'AR','californi
  'north carolina':'NC','north dakota':'ND','ohio':'OH','oklahoma':'OK','oregon':'OR','pennsylvania':'PA','rhode island':'RI',
  'south carolina':'SC','south dakota':'SD','tennessee':'TN','texas':'TX','utah':'UT','vermont':'VT','virginia':'VA','washington state':'WA',
  'west virginia':'WV','wisconsin':'WI','wyoming':'WY','puerto rico':'PR'}
+JUNK = re.compile(r'\bDEV DQS\b|^DEV\b|^TEST\b|\(TEST\)|(?i:\bsandbox\b|\bdo not use\b|^(copy of|untitled)\b)')
 CITIES = {'new york city':'NY','nyc':'NY','new york':'NY','chicago':'IL','los angeles':'CA','san francisco':'CA','seattle':'WA','austin':'TX',
  'houston':'TX','dallas':'TX','philadelphia':'PA','pittsburgh':'PA','baltimore':'MD','boston':'MA','denver':'CO','detroit':'MI','flint':'MI',
  'columbus':'OH','cleveland':'OH','atlanta':'GA','miami':'FL','phoenix':'AZ','new orleans':'LA','washington dc':'DC','dc':'DC'}
@@ -207,9 +208,11 @@ def search(db, q, n=10, mode='hybrid', model=None, overrides=None):
             rows = db.execute('SELECT rowid FROM fts WHERE fts MATCH ? ORDER BY bm25(fts, 4.0, 1.0, 0.6) LIMIT 300', (fq,)).fetchall()
         for i, (rid,) in enumerate(rows):
             ranks.setdefault(rid, {})['kw'] = i + 1
-        if len(toks) > 1:
+        # geography words ('county', 'tract') are checked by level, not by title text: Census tables never say 'county'
+        atoks = [w for w in toks if not (p['geo'] and re.fullmatch(r'count(y|ies)|tracts?|zips?|codes?|level|states?|cit(y|ies)|block|groups?|districts?', w))]
+        if len(atoks) > 1:
             # results containing ALL topic words get an extra vote, so 'asthma prevalence' beats 'autism prevalence'
-            aq = ' AND '.join('"%s"' % w for w in toks)
+            aq = ' AND '.join('"%s"' % w for w in atoks)
             arows = db.execute('SELECT rowid FROM fts WHERE fts MATCH ? ORDER BY bm25(fts, 4.0, 1.0, 0.6) LIMIT 100', (aq,)).fetchall()
             for i, (rid,) in enumerate(arows):
                 ranks.setdefault(rid, {})['all'] = i + 1
@@ -264,6 +267,7 @@ def search(db, q, n=10, mode='hybrid', model=None, overrides=None):
         for row in db.execute('SELECT rowid, doc FROM records WHERE rowid IN (%s)' % ','.join('?' * len(part)), part):
             recs[row[0]] = json.loads(row[1])
     out, hidden = [], 0
+    reasons = p.setdefault('hidden_reasons', {})
     for rid, rk in ranks.items():
         r = recs[rid]
         score = sum((VAL_WEIGHT if k == 'val' else 1.0) / (60 + v) for k, v in rk.items() if k not in ('val_text',))
@@ -275,13 +279,21 @@ def search(db, q, n=10, mode='hybrid', model=None, overrides=None):
         elif 'kw' in rk or 'all' in rk: why.append('matches your words')
         elif 'vec' in rk: why.append('similar in meaning')
         st = r.get('states') or []
+        if JUNK.search(r.get('display_title') or r.get('title') or ''):
+            hidden += 1; reasons['test or placeholder datasets'] = reasons.get('test or placeholder datasets', 0) + 1; continue
         if p['state']:
             if st and p['state'] not in st and 'US' not in st:
-                hidden += 1; continue
+                hidden += 1; reasons['only cover other states'] = reasons.get('only cover other states', 0) + 1; continue
             if p['state'] in st and not r.get('research_like'):  # a study done in Ohio is not Ohio's data
                 score *= 1.5; why.append('specific to ' + (p['place'] or p['state']))
             elif 'US' in st:
                 why.append('covers all states')
+        elif p['geo'] and p['geo'] not in ('city', 'neighborhood / ward', 'address / point'):
+            # "X by county" with no place named: a nationwide table beats one state's table
+            if 'US' in st:
+                score *= 1.3; why.append('nationwide')
+            elif len(st) == 1:
+                score *= 0.75
         if p.get('county'):
             blob = ' '.join([r.get('display_title') or '', r.get('publisher') or '', (r.get('description') or '')[:300]]).lower()
             if (p['county'] + ' county') in blob:
@@ -299,7 +311,7 @@ def search(db, q, n=10, mode='hybrid', model=None, overrides=None):
                 score *= 0.6  # about a different city
         cy = r.get('coverage_years') or [None, None]
         if p['years'] and cy[1] and cy[1] < p['years'][0]:
-            hidden += 1; continue
+            hidden += 1; reasons['end before %s' % p['years'][0]] = reasons.get('end before %s' % p['years'][0], 0) + 1; continue
         if p['years'] and cy[0]:
             score *= 1.1; why.append('covers %s-%s' % (cy[0], cy[1]))
         if p['geo']:
