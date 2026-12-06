@@ -288,6 +288,15 @@ def search(db, q, n=10, mode='hybrid', model=None, overrides=None):
                 score *= 1.6; why.append('about %s County' % p['county'].title())
             elif re.search(r'\b[a-z]+ county\b', (r.get('display_title') or '').lower() + ' ' + (r.get('publisher') or '').lower()):
                 score *= 0.6  # about a different county
+        if p['place'] and p['place'].lower() in CITIES:
+            city = {'nyc': 'new york', 'new york city': 'new york'}.get(p['place'].lower(), p['place'].lower())
+            pub = (r.get('publisher') or '').lower(); tl = (r.get('display_title') or '').lower()
+            nyc = city == 'new york'
+            if (('city of new york' in pub or re.search(r'\bnyc\b|new york city', tl)) if nyc
+                    else (city in pub or re.search(r'\b' + re.escape(city) + r'\b', tl))):
+                score *= 1.6; why.append('about %s' % p['place'])
+            elif re.search(r'\b(city|town|village) of\b', pub + ' ' + tl):
+                score *= 0.6  # about a different city
         cy = r.get('coverage_years') or [None, None]
         if p['years'] and cy[1] and cy[1] < p['years'][0]:
             hidden += 1; continue
