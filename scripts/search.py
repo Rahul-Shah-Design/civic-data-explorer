@@ -171,6 +171,31 @@ def parse(q):
     return p
 
 
+SURVEY = r'(?:BRFSS|NHIS|NHANES|NSDUH|YRBSS?|PRAMS|NSCH|survey)'
+
+
+def nice_title(r):
+    """Display title, but keep the year when it names a release ('County Data 2023 release'), which cleanup strips."""
+    dt, t = r.get('display_title') or r.get('title') or '', r.get('title') or ''
+    if re.search(r'\brelease\b', dt, re.I) and re.search(r'\b(19|20)\d\d\b', t) and not re.search(r'\b(19|20)\d\d\b', dt):
+        return t
+    return dt
+
+
+def data_years(r):
+    """Years the data was collected, when the title year is only a release year (PLACES 2024 release uses BRFSS 2022)."""
+    t = (r.get('title') or '') + ' ' + (r.get('display_title') or '')
+    d = r.get('description') or ''
+    if not re.search(r'\b(release|vintage|edition)\b', t + ' ' + d[:400], re.I):
+        return None
+    ys = set()
+    for m in re.finditer(SURVEY + r'[^.;]{0,25}?\b((?:19|20)\d\d)\b(?:\s*(?:or|and|,)\s*((?:19|20)\d\d))?', d):
+        ys |= {int(y) for y in m.groups() if y}
+    for m in re.finditer(r'\b((?:19|20)\d\d)\s+' + SURVEY, d):
+        ys.add(int(m.group(1)))
+    return sorted(ys) or None
+
+
 def fts_query(q, p):
     words = re.findall(r"[a-z0-9]+", q.lower())
     drop = set((p['place'] or '').lower().split())
@@ -278,6 +303,10 @@ def search(db, q, n=10, mode='hybrid', model=None, overrides=None):
         if 'kw' in rk and 'vec' in rk: why.append('matches your words and meaning')
         elif 'kw' in rk or 'all' in rk: why.append('matches your words')
         elif 'vec' in rk: why.append('similar in meaning')
+        tw = {w.rstrip('s') for w in re.findall(r'[a-z0-9]+', (r.get('display_title') or '').lower()) if w not in STOP}
+        qw = {w.rstrip('s') for w in toks if not re.fullmatch(r'count(y|ies)|by', w)}
+        if qw and tw and tw <= qw | {w.rstrip('s') for w in (p['place'] or '').lower().split()} and len(tw & qw) >= min(2, len(qw)):
+            score *= 1.6; why.append('title is exactly your topic')
         st = r.get('states') or []
         if JUNK.search(r.get('display_title') or r.get('title') or ''):
             hidden += 1; reasons['test or placeholder datasets'] = reasons.get('test or placeholder datasets', 0) + 1; continue

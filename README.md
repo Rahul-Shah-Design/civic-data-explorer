@@ -85,6 +85,14 @@ python scripts/search.py index/search.db "..." --mode keyword   # or vector, hyb
 
 3. Fully quit and reopen Claude Desktop. Six tools appear under the tools menu: `search_datasets`, `get_dataset`, `search_columns`, `find_joinable`, `find_variables`, `connect_variables`. If you see fewer, Claude Desktop is still running an old copy: quit it from the system tray (not just the window) and reopen.
 
+## Filter codes (once, after building the index)
+
+```bash
+python scripts/index_filters.py index/search.db
+```
+Loads `data/filter_codes.jsonl` (built by `scripts/fetch_codes.py`): category labels paired with the codes agents filter on,
+e.g. PLACES "Current Asthma" -> `measureid = 'CASTHMA'`, plus value types (`datavaluetypeid = 'AgeAdjPrv'`).
+
 ## Update an existing index without rebuilding
 
 ```bash

@@ -27,9 +27,35 @@ def _rec_summary(db, rec):
         return None
     d = json.loads(row[7])
     cy = d.get('coverage_years') or [None, None]
-    return {'id': row[0], 'title': row[1], 'publisher': row[2], 'covers': row[3], 'freshness': row[4], 'access': row[5],
+    from search import nice_title
+    return {'id': row[0], 'title': nice_title(d), 'publisher': row[2], 'covers': row[3], 'freshness': row[4], 'access': row[5],
             'years': None if not cy[0] else ('%s' % cy[0] if cy[0] == cy[1] else '%s-%s' % (cy[0], cy[1])),
-            'source': d.get('source'), 'research_like': bool(d.get('research_like')), 'popularity': row[6] or 0}
+            'source': d.get('source'), 'research_like': bool(d.get('research_like')), 'popularity': row[6] or 0,
+            'data_years': _data_years(d), 'census_kind': (d.get('census') or {}).get('kind')}
+
+
+def _data_years(d):
+    from search import data_years
+    ys = data_years(d)
+    return None if not ys else ('%d' % ys[0] if len(ys) == 1 else '%d-%d' % (ys[0], ys[-1]))
+
+
+def _filters(db, rec):
+    """{label column: (code column, {label: code}), ...} plus value-type options, from the filters table."""
+    if not db.execute("SELECT count(*) FROM sqlite_master WHERE name='filters'").fetchone()[0]:
+        return {}, []
+    cats, vtypes = {}, []
+    for col, code_col, label, code, vt in db.execute('SELECT col, code_col, label, code, value_type FROM filters WHERE rec = ?', (rec,)):
+        if vt:
+            vtypes.append((code_col or col, code or label, label))
+        else:
+            cats.setdefault(col, (code_col, {}))[1][label] = code
+    return cats, vtypes
+
+
+def _state_col(db, rec):
+    row = db.execute("SELECT field FROM keys WHERE rec = ? AND key_type IN ('state_abbr', 'state_fips', 'state_name') ORDER BY key_type LIMIT 1", (rec,)).fetchone()
+    return row[0] if row else None
 
 
 def dataset_keys(db, dataset_id):
@@ -218,7 +244,8 @@ def _var_card(db, v, keys=None, has_year=None):
     if keys is None:
         keys, has_year = _rec_keys(db, v['rec'])
     return {**{k: v[k] for k in ('id', 'kind', 'label', 'column', 'description') if k in v}, 'example': v.get('example'),
-            'dataset': {k: s[k] for k in ('id', 'title', 'publisher', 'covers', 'years', 'freshness')},
+            'dataset': {**{k: s[k] for k in ('id', 'title', 'publisher', 'covers', 'years', 'freshness')},
+                        **({'data_years': s['data_years'], 'years_note': 'title year is the release year; data collected %s' % s['data_years']} if s['data_years'] else {})},
             'levels': sorted(keys, key=lambda l: LEVEL_ORDER.index(l) if l in LEVEL_ORDER else 99), 'has_year_column': has_year}
 
 
@@ -278,11 +305,13 @@ def search_variables(db, query, picked=(), limit=25):
         elif not keys:
             card['note'] = 'No join keys detected; this variable cannot be connected to others yet.'
         lab = (v['label'] or '').lower()
-        label_fit = sum(1 for w in words if w in lab) / len(words) - 0.02 * max(0, len(lab.split()) - 8)  # on-topic, short labels first
-        card['_score'] = ((2 if keys else 0) + (1 if v['kind'] == 'value' else 0) + 0.3 * math.log1p(s['popularity'])
-                          + (1.0 if 'US' in (s['covers'] or '') else 0) + (1.0 if s['source'] == 'census' else 0) + 1.5 * label_fit
+        label_fit = sum(1 for w in words if w in lab) / len(words) + (0.4 if lab.startswith(' '.join(words)) else 0) - 0.02 * max(0, len(lab.split()) - 8)  # on-topic, short labels first
+        card['_score'] = ((2 if keys else 0) + (1 if v['kind'] == 'value' else 0) + 0.15 * math.log1p(s['popularity'])
+                          + (1.0 if 'US' in (s['covers'] or '') else 0) + (1.6 if s['source'] == 'census' else 0) + 1.5 * label_fit
                           + (0.3 if s['freshness'] == 'current' else -0.3 if s['freshness'] == 'stale' else 0)
-                          - (1.0 if picked_national and 'US' not in (s['covers'] or '') else 0))  # nationwide picks pair best with nationwide data
+                          - (1.0 if picked_national and 'US' not in (s['covers'] or '') else 0)
+                          - (0.8 if s['source'] == 'census' and re.search(r'\bby\b', s['title'] or '', re.I) else 0)  # cross-tab, e.g. Mortgage Status by Income
+                          - (0.6 if s['census_kind'] in ('race_iteration', 'imputation') else 0))  # nationwide picks pair best with nationwide data
         out.append(card)
     out.sort(key=lambda c: -c['_score'])
     for c in out:
@@ -309,8 +338,8 @@ def pair_variables(db, ids):
     ordered = sorted(shared, key=lambda l: LEVEL_ORDER.index(l) if l in LEVEL_ORDER else 99)
     best = ordered[0]
     rows, warnings = [], []
-    yrs = []
-    for v, keys, has_year in info:
+    yrs, geo_ids, fips = [], [], []
+    for i, (v, keys, has_year) in enumerate(info):
         card = _var_card(db, v, keys, has_year)
         if best in keys:
             k = keys[best]
@@ -324,14 +353,30 @@ def pair_variables(db, ids):
             k = keys.get(finer, {})
             how = {'join_column': k.get('column'), 'confidence': k.get('confidence'),
                    'rollup': 'Aggregate from %s to %s first (sum counts; for rates, weight by population)' % (finer, best)}
+        cats, vtypes = _filters(db, v['rec'])
         if v['kind'] == 'value':
-            how['filter'] = 'Keep only rows where the category is "%s"' % v['label'][:80]
+            exact = next(((col, cc, m[v['label']]) for col, (cc, m) in cats.items() if v['label'] in m), None)
+            if exact and exact[1] and exact[2]:
+                how['filter'] = "%s = '%s'  (the row label is \"%s\" in %s)" % (exact[1], exact[2], v['label'][:80], exact[0])
+            elif exact:
+                how['filter'] = "%s = '%s'" % (exact[0], v['label'][:80])
+            else:
+                how['filter'] = 'Keep only rows where the category is "%s"' % v['label'][:80]
             d = json.loads(db.execute('SELECT doc FROM records WHERE rowid = ?', (v['rec'],)).fetchone()[0])
             vals = ' '.join(d.get('contains') or []).lower()
-            if 'crude' in vals and 'age-adjusted' in vals:
-                how['filter'] += '; also pick ONE value type (age-adjusted is better for comparing places, or crude), or each place appears twice'
+            if vtypes:
+                how['also_filter'] = 'pick ONE value type or each place appears twice: ' + ' or '.join("%s = '%s' (%s)" % t for t in vtypes[:4])
+            elif 'crude' in vals and 'age-adjusted' in vals:
+                how['also_filter'] = 'pick ONE value type (age-adjusted is better for comparing places, or crude), or each place appears twice'
+        sc = _state_col(db, v['rec'])
+        if sc:
+            how['state_column'] = sc
+        if (how.get('join_column') or '').startswith('GEO_ID'):
+            geo_ids.append(i)
+        elif how.get('join_column'):
+            fips.append(i)
         card['how'] = how
-        y = (card['dataset']['years'] or '')
+        y = card['dataset'].get('data_years') or card['dataset']['years'] or ''  # collection years beat release years
         m = re.findall(r'\d{4}', y)
         if m:
             yrs.append((int(m[0]), int(m[-1])))
@@ -341,6 +386,12 @@ def pair_variables(db, ids):
         year_note = 'Years overlap: %d-%d' % (lo, hi) if lo <= hi else 'No overlapping years (%s): compare different years with care' % ', '.join('%d-%d' % p for p in yrs)
     else:
         year_note = 'Some datasets do not state their years; check before comparing.'
+    if geo_ids and fips:
+        n = {'county': 5, 'census tract': 11, 'state': 2, 'block group': 12, 'ZIP code': 5}.get(best)
+        warnings.append('Census GEO_ID looks like 0500000US01001, not 01001: keep the part after "US"%s before joining to plain codes.'
+                        % (' (last %d digits)' % n if n else ''))
+    if any(c['dataset'].get('data_years') for c in rows):
+        warnings.append('Some titles carry a release year, not the data year; years above use the data years where known.')
     if best in ('census tract', 'block group'):
         warnings.append('Census tract boundaries changed in 2020; use matching vintages or a Census crosswalk.')
     if best in ('county', 'census tract', 'ZIP code', 'state'):

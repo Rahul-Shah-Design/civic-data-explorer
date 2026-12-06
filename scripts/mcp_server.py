@@ -51,7 +51,7 @@ def _compact(r, why, query='', p=None):
     cy = r.get('coverage_years') or [None, None]
     out = {
         'id': r['id'],
-        'title': r['display_title'],
+        'title': S.nice_title(r),
         'publisher': r.get('publisher'),
         'covers': 'all states' if r.get('states') == ['US'] else (', '.join(r.get('states') or []) or 'unknown'),
         'levels': r.get('geo_levels') or [],
@@ -92,16 +92,41 @@ def clean_desc(t, n):
     return (cut[:end + 1] if end > n * 0.5 else cut.rsplit(' ', 1)[0] + '...')
 
 
+def _filter_block(id):
+    """Exact filter values with their codes, e.g. measureid: CASTHMA = Current Asthma."""
+    if not db.execute("SELECT count(*) FROM sqlite_master WHERE name='filters'").fetchone()[0]:
+        return None
+    out = {}
+    for col, code_col, label, code in db.execute('SELECT f.col, f.code_col, f.label, f.code FROM filters f JOIN records r ON r.rowid = f.rec WHERE r.id = ?', (id,)):
+        key = '%s (label in %s)' % (code_col, col) if code_col else col
+        out.setdefault(key, []).append('%s = %s' % (code, label[:70]) if code else label[:70])
+    return {k: v[:60] for k, v in out.items()} or None
+
+
 def _slim(c):
     """Short form of a result for agents: everything needed to choose, nothing else."""
     fit = c.get('fit') or {}
     marks = {'yes': 'yes', 'no': 'NO', 'likely': 'likely', 'maybe': '?', 'unknown': '?', 'info': ''}
     fit_s = '; '.join('%s: %s%s' % (k, (marks.get(v[0], '') + ' ') if marks.get(v[0]) else '', v[1]) for k, v in fit.items())
     out = {'id': c['id'], 'title': c['title'], 'publisher': c.get('publisher'), 'kind': c.get('kind'), 'fit': fit_s}
-    if c.get('contains'):
-        out['inside'] = c['contains'][:3]
+    inside = [v for v in (c.get('contains') or []) if len(v) <= 60][:3]  # short category values, not free-text descriptions
+    if inside:
+        out['inside'] = inside
     if c.get('note'):
         out['note'] = c['note']
+    return out
+
+
+def _dedupe(hits):
+    """One result per underlying download (the same ArcGIS item is often listed under 2-3 titles)."""
+    seen, out = set(), []
+    for h in hits:
+        u = (S.url_of(h['record']) or '').split('?')[0].rstrip('/').lower()
+        m = re.search(r'[0-9a-f]{32}', u)  # ArcGIS item id: /maps/<id> and /datasets/<id>_0 are the same data
+        u = m.group(0) if m else re.sub(r'_\d+$', '', u)
+        if u and u in seen:
+            continue
+        seen.add(u); out.append(h)
     return out
 
 
@@ -141,7 +166,7 @@ def search_datasets(query: str, state: str | None = None, level: str | None = No
         'understood': {k: v for k, v in {'state': p['state'], 'level': p['geo'], 'years': p['years'],
                                           'wants_map_data': p['map'] or None}.items() if v},
         'hidden_by_filters': ({'count': hidden, 'because': p.get('hidden_reasons')} if hidden else 0),
-        'results': [_compact(h['record'], h['why'], query, p) for h in hits],
+        'results': [_compact(h['record'], h['why'], query, p) for h in _dedupe(hits)],
     }
     if inside:
         res['found_inside_data'] = [_compact(h['record'], h['why'], query, p) for h in inside]
@@ -184,7 +209,7 @@ def get_dataset(id: str, detail: bool = False) -> str:
     cols = r.get('columns') or []
     out = {
         'id': r['id'],
-        'title': r['display_title'],
+        'title': S.nice_title(r),
         'original_title': r['title'] if r['title'] != r['display_title'] else None,
         'publisher': r.get('publisher'),
         'source': r['source'],
@@ -206,6 +231,8 @@ def get_dataset(id: str, detail: bool = False) -> str:
         'socrata_api': ('https://%s/resource/%s.json' % (r['socrata_domain'], r['socrata_id'])) if r.get('socrata_id') else None,
         'contains': (r.get('contains') or [])[:40] or None,
         'sample_rows': r.get('sample_rows'),
+        'data_years': S.data_years(r),
+        'filters': _filter_block(id),
         'census_table': (r.get('census') or {}).get('table'),
         'census_universe': (r.get('census') or {}).get('universe'),
         'census_products': (r.get('census') or {}).get('products'),
@@ -223,7 +250,7 @@ def get_dataset(id: str, detail: bool = False) -> str:
                            **({'about': c['description'][:90]} if c.get('description') else {})} for c in (out.get('columns') or [])[:25]] or None
         out['more_columns'] = max(0, len(r.get('columns') or []) - 25) or None
         out['sample_rows'] = [{k: (str(v)[:40]) for k, v in list(row.items())[:12]} for row in (out.get('sample_rows') or [])[:2]] or None
-        out['contains'] = (out.get('contains') or [])[:12] or None
+        out['contains'] = None if out.get('filters') else ((out.get('contains') or [])[:12] or None)  # filters already list the values
         for k in ('provenance', 'census_products', 'example_files'):
             out.pop(k, None)
     return json.dumps({k: v for k, v in out.items() if v not in (None, [], {})}, ensure_ascii=False)
