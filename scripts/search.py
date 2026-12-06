@@ -114,7 +114,8 @@ def fit_check(r, query, p):
     if p.get('geo') == 'city' and re.match(r'(city|town|village) of', (r.get('publisher') or '').lower()):
         fit['geography'] = ['yes', 'published by the city itself']
     elif p.get('geo'):
-        fit['geography'] = ['yes', '%s level' % p['geo']] if p['geo'] in lv else (['no', 'has %s level, not %s' % (', '.join(lv[:3]), p['geo'])] if lv else ['unknown', 'level not stated'])
+        fit['geography'] = (['maybe', 'metadata says %s level, but the columns only show %s' % (p['geo'], r['_cols_level'])] if r.get('_cols_level') and p['geo'] in lv
+                            else ['yes', '%s level' % p['geo']]) if p['geo'] in lv else (['no', 'has %s level, not %s' % (', '.join(lv[:3]), p['geo'])] if lv else ['unknown', 'level not stated'])
     else:
         fit['geography'] = ['info', ', '.join(lv[:4]) + ' level' if lv else 'level not stated']
     st = r.get('states') or []
@@ -172,6 +173,37 @@ def parse(q):
 
 
 SURVEY = r'(?:BRFSS|NHIS|NHANES|NSDUH|YRBSS?|PRAMS|NSCH|survey)'
+
+
+SURVEYS = {'acs/acs1': 'ACS 1-year', 'acs/acs5': 'ACS 5-year', 'acs/acs3': 'ACS 3-year', 'acs/acsse': 'ACS supplemental',
+           'dec/sf1': '2010 Census SF1', 'dec/pl': 'Census redistricting', 'dec/dhc': '2020 Census DHC'}
+
+
+def census_info(r):
+    """Which Census product a table comes from, its years, and a ready API URL."""
+    c = r.get('census') or {}
+    prods = c.get('products') or {}
+    if not prods:
+        return None
+    prod, (y0, y1) = max(prods.items(), key=lambda kv: kv[1][1])
+    var = next((col['field'] for col in (r.get('columns') or []) if col.get('field', '').endswith('_001E')), None) or ((r.get('columns') or [{}])[0].get('field'))
+    geo = 'county' if 'county' in (r.get('geo_levels') or []) else 'state'
+    out = {'survey': SURVEYS.get(prod, prod), 'years': '%s-%s' % (y0, y1) if y0 != y1 else str(y1),
+           'api': 'https://api.census.gov/data/%s/%s?get=NAME,%s&for=%s:*' % (y1, prod, var, geo)}
+    if prod == 'acs/acs1':
+        out['note'] = 'ACS 1-year only covers areas with 65,000+ people (about 800 of 3,200 counties). Use the ACS 5-year table for every county.'
+    return out
+
+
+KEYS_FOR = {'county': {'county_fips', 'county_name', 'tract', 'block_group'}, 'tract': {'tract', 'block_group'},
+            'block group': {'block_group'}, 'zip code': {'zip'}}
+_KEYS = {}
+
+
+def _has_keys(db):
+    if id(db) not in _KEYS:
+        _KEYS[id(db)] = bool(db.execute("SELECT count(*) FROM sqlite_master WHERE name='keys'").fetchone()[0])
+    return _KEYS[id(db)]
 
 
 def nice_title(r):
@@ -344,8 +376,16 @@ def search(db, q, n=10, mode='hybrid', model=None, overrides=None):
         if p['years'] and cy[0]:
             score *= 1.1; why.append('covers %s-%s' % (cy[0], cy[1]))
         if p['geo']:
-            if p['geo'] in (r.get('geo_levels') or []):
+            r.pop('_cols_level', None)
+            need = KEYS_FOR.get(p['geo'])
+            if need and r.get('columns') and p['geo'] in (r.get('geo_levels') or []):
+                kts = {k for (k,) in db.execute('SELECT key_type FROM keys WHERE rec = ?', (rid,))} if _has_keys(db) else None
+                if kts and not (kts & need):
+                    r['_cols_level'] = 'state' if kts & {'state_fips', 'state_abbr', 'state_name'} else 'other IDs'
+            if p['geo'] in (r.get('geo_levels') or []) and not r.get('_cols_level'):
                 score *= 1.4; why.append('has %s-level data' % p['geo'])
+            elif r.get('_cols_level'):
+                score *= 0.7
         acc = r.get('access') or []
         if 'documents_only' in acc: score *= 0.55
         elif 'unknown' in acc: score *= 0.75

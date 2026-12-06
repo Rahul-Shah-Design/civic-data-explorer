@@ -31,7 +31,12 @@ def _rec_summary(db, rec):
     return {'id': row[0], 'title': nice_title(d), 'publisher': row[2], 'covers': row[3], 'freshness': row[4], 'access': row[5],
             'years': None if not cy[0] else ('%s' % cy[0] if cy[0] == cy[1] else '%s-%s' % (cy[0], cy[1])),
             'source': d.get('source'), 'research_like': bool(d.get('research_like')), 'popularity': row[6] or 0,
-            'data_years': _data_years(d), 'census_kind': (d.get('census') or {}).get('kind')}
+            'data_years': _data_years(d), 'census_kind': (d.get('census') or {}).get('kind'), 'census_src': _census(d)}
+
+
+def _census(d):
+    from search import census_info
+    return census_info(d)
 
 
 def _data_years(d):
@@ -245,7 +250,8 @@ def _var_card(db, v, keys=None, has_year=None):
         keys, has_year = _rec_keys(db, v['rec'])
     return {**{k: v[k] for k in ('id', 'kind', 'label', 'column', 'description') if k in v}, 'example': v.get('example'),
             'dataset': {**{k: s[k] for k in ('id', 'title', 'publisher', 'covers', 'years', 'freshness')},
-                        **({'data_years': s['data_years'], 'years_note': 'title year is the release year; data collected %s' % s['data_years']} if s['data_years'] else {})},
+                        **({'data_years': s['data_years'], 'years_note': 'title year is the release year; data collected %s' % s['data_years']} if s['data_years'] else {}),
+                        **({'census_source': s['census_src']} if s['census_src'] else {})},
             'levels': sorted(keys, key=lambda l: LEVEL_ORDER.index(l) if l in LEVEL_ORDER else 99), 'has_year_column': has_year}
 
 
@@ -311,7 +317,9 @@ def search_variables(db, query, picked=(), limit=25):
                           + (0.3 if s['freshness'] == 'current' else -0.3 if s['freshness'] == 'stale' else 0)
                           - (1.0 if picked_national and 'US' not in (s['covers'] or '') else 0)
                           - (0.8 if s['source'] == 'census' and re.search(r'\bby\b', s['title'] or '', re.I) else 0)  # cross-tab, e.g. Mortgage Status by Income
-                          - (0.6 if s['census_kind'] in ('race_iteration', 'imputation') else 0))  # nationwide picks pair best with nationwide data
+                          - (0.6 if s['census_kind'] in ('race_iteration', 'imputation') else 0)
+                          + (0.4 if (s['census_src'] or {}).get('survey') == 'ACS 5-year' else 0)  # covers every county and tract
+                          - (0.8 if s['source'] == 'census' and 'county' not in keys else 0))  # nationwide picks pair best with nationwide data
         out.append(card)
     out.sort(key=lambda c: -c['_score'])
     for c in out:

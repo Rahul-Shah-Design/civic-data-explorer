@@ -68,13 +68,23 @@ def _compact(r, why, query='', p=None):
         out['column_count'] = len(r['columns'])
     if r.get('contains'):
         # values that match the question first (e.g. 'Current asthma among adults'), then the rest
-        stems = {w[:5] for w in re.findall(r'[a-z]+', query.lower()) if len(w) >= 4}
+        stems = {w[:5] for w in re.findall(r'[a-z]+', query.lower()) if len(w) >= 4 and w not in GENERIC}
         hit = [v for v in r['contains'] if stems & {w[:5] for w in re.findall(r'[a-z]+', v.lower()) if len(w) >= 4}]
         rest = [v for v in r['contains'] if v not in hit and len(v) > 3 and not re.fullmatch(r'(yes|no|excellent|good|fair|poor|other|unknown)', v.lower())]
         out['contains'] = (hit + rest)[:8]
+        out['contains_match'] = hit[:3]
     if r.get('research_like'):
         out['note'] = 'Looks like data from a single research study, not an ongoing data series.'
     out['kind'] = kind_of(r)
+    ci = S.census_info(r)
+    if ci:
+        out['census'] = '%s %s' % (ci['survey'], ci['years'])
+    dy = S.data_years(r)
+    if dy:
+        out['data_years'] = '%d-%d' % (dy[0], dy[-1]) if len(dy) > 1 else str(dy[0])
+    nr = _newer_release(r)
+    if nr:
+        out['newer_release'] = nr
     if p is not None:
         out['fit'] = fit_check(r, query, p)
     return out
@@ -92,6 +102,19 @@ def clean_desc(t, n):
     return (cut[:end + 1] if end > n * 0.5 else cut.rsplit(' ', 1)[0] + '...')
 
 
+GENERIC = {'adult', 'adults', 'rate', 'rates', 'county', 'counties', 'state', 'states', 'data', 'among', 'years', 'people', 'total',
+           'number', 'percent', 'level', 'city', 'cities', 'with', 'from', 'by', 'level'}
+
+
+def _key_notes(id):
+    """Join-key caveats found while indexing columns (mixed geographic levels, 3-digit county codes...)."""
+    try:
+        return sorted({'%s: %s' % (f, n) for f, n in db.execute(
+            'SELECT k.field, k.note FROM keys k JOIN records r ON r.rowid = k.rec WHERE r.id = ? AND k.note IS NOT NULL', (id,))})
+    except Exception:
+        return []
+
+
 def _filter_block(id):
     """Exact filter values with their codes, e.g. measureid: CASTHMA = Current Asthma."""
     if not db.execute("SELECT count(*) FROM sqlite_master WHERE name='filters'").fetchone()[0]:
@@ -103,17 +126,40 @@ def _filter_block(id):
     return {k: v[:60] for k, v in out.items()} or None
 
 
+def _newer_release(r):
+    """Same series, newer release ('County Data 2024 release' when this is 2023): {id, title} of the newest."""
+    t = S.nice_title(r)
+    m = re.search(r'\b((?:19|20)\d\d)\s+release\b', t, re.I)
+    if not m:
+        return None
+    best = None
+    for rid, doc in db.execute('SELECT id, doc FROM records WHERE display_title = ? AND publisher = ? AND id != ?',
+                               (r.get('display_title'), r.get('publisher'), r['id'])):
+        o = json.loads(doc)
+        m2 = re.search(r'\b((?:19|20)\d\d)\s+release\b', o.get('title') or '', re.I)
+        if m2 and int(m2.group(1)) > int(m.group(1)) and (not best or int(m2.group(1)) > best[0]):
+            best = (int(m2.group(1)), rid, o.get('title'))
+    for ex in r.get('series_examples') or []:  # releases grouped into this record
+        m2 = re.search(r'\b((?:19|20)\d\d)\s+release\b', ex, re.I)
+        if m2 and int(m2.group(1)) > int(m.group(1)) and (not best or int(m2.group(1)) > best[0]):
+            best = (int(m2.group(1)), None, ex)
+    if not best:
+        return None
+    return {'id': best[1], 'title': best[2]} if best[1] else {'title': best[2], 'note': 'grouped under this id; the publisher page lists every release'}
+
+
 def _slim(c):
     """Short form of a result for agents: everything needed to choose, nothing else."""
     fit = c.get('fit') or {}
     marks = {'yes': 'yes', 'no': 'NO', 'likely': 'likely', 'maybe': '?', 'unknown': '?', 'info': ''}
     fit_s = '; '.join('%s: %s%s' % (k, (marks.get(v[0], '') + ' ') if marks.get(v[0]) else '', v[1]) for k, v in fit.items())
     out = {'id': c['id'], 'title': c['title'], 'publisher': c.get('publisher'), 'kind': c.get('kind'), 'fit': fit_s}
-    inside = [v for v in (c.get('contains') or []) if len(v) <= 60][:3]  # short category values, not free-text descriptions
+    inside = [v for v in (c.get('contains_match') or []) if len(v) <= 60][:3]  # only values that match the question
     if inside:
         out['inside'] = inside
-    if c.get('note'):
-        out['note'] = c['note']
+    for k in ('census', 'data_years', 'newer_release', 'note'):
+        if c.get(k):
+            out[k] = c[k]
     return out
 
 
@@ -123,7 +169,7 @@ def _dedupe(hits):
     for h in hits:
         u = (S.url_of(h['record']) or '').split('?')[0].rstrip('/').lower()
         m = re.search(r'[0-9a-f]{32}', u)  # ArcGIS item id: /maps/<id> and /datasets/<id>_0 are the same data
-        u = m.group(0) if m else re.sub(r'_\d+$', '', u)
+        u = m.group(0) if m else None  # other URLs are often shared landing pages, not the data itself
         if u and u in seen:
             continue
         seen.add(u); out.append(h)
@@ -232,6 +278,8 @@ def get_dataset(id: str, detail: bool = False) -> str:
         'contains': (r.get('contains') or [])[:40] or None,
         'sample_rows': r.get('sample_rows'),
         'data_years': S.data_years(r),
+        'census_source': S.census_info(r),
+        'newer_release': _newer_release(r),
         'filters': _filter_block(id),
         'census_table': (r.get('census') or {}).get('table'),
         'census_universe': (r.get('census') or {}).get('universe'),
@@ -242,6 +290,8 @@ def get_dataset(id: str, detail: bool = False) -> str:
             'Not updated in 3+ years.' if r.get('freshness') == 'stale' else None,
             'Census API: data values are fetched per variable from the API.' if r['source'] == 'census' else None,
             _long_format_warning(r),
+            'Title year is the release year; data collected %s.' % '-'.join(map(str, sorted({S.data_years(r)[0], S.data_years(r)[-1]}))) if S.data_years(r) else None,
+            *_key_notes(r['id']),
         ] if c] or None,
     }
     if not detail:
