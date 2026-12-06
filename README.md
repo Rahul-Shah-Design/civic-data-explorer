@@ -18,7 +18,7 @@ python3 -I scripts/profile_datagov.py raw/datagov.jsonl
 python3 -I scripts/clean_datagov.py raw/datagov.jsonl clean/datagov_flagged.jsonl
 python3 -I scripts/group_pass2.py clean/datagov_flagged.jsonl clean/datagov_grouped.jsonl
 # Socrata portals (column dictionaries)
-python3 -I scripts/socrata_harvest.py raw/socrata.jsonl data.cityofnewyork.us,data.cityofchicago.org,data.sfgov.org,data.seattle.gov,data.lacity.org,data.austintexas.gov,data.cdc.gov,data.ny.gov,data.texas.gov,data.wa.gov,data.ct.gov,opendata.maryland.gov,data.pa.gov,data.colorado.gov,data.montgomerycountymd.gov
+python3 -I scripts/socrata_harvest.py raw/socrata.jsonl data.cityofnewyork.us,data.cityofchicago.org,data.sfgov.org,cos-data.seattle.gov,data.lacity.org,datahub.austintexas.gov,data.cdc.gov,data.ny.gov,data.texas.gov,data.wa.gov,data.ct.gov,opendata.maryland.gov,data.pa.gov,data.colorado.gov,data.montgomerycountymd.gov
 
 # Category values (Measure/Topic/Cause columns) for Socrata datasets, used by enrich.py
 python3 -I scripts/fetch_values.py index/enriched.jsonl raw/socrata_values.jsonl

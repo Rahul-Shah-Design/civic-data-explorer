@@ -14,14 +14,15 @@ ap = argparse.ArgumentParser()
 ap.add_argument('db'); ap.add_argument('tool'); ap.add_argument('arg')
 ap.add_argument('--state'); ap.add_argument('--level'); ap.add_argument('--topic'); ap.add_argument('--picked')
 ap.add_argument('--limit', type=int, default=5)
+ap.add_argument('--detail', action='store_true')
 a = ap.parse_args()
 sys.argv = [sys.argv[0], a.db]
 sys.path.insert(0, HERE)
 import mcp_server as M
 if a.tool == 'search':
-    out = M.search_datasets(a.arg, a.state, a.level, None, None, a.limit)
+    out = M.search_datasets(a.arg, a.state, a.level, None, None, a.limit, a.detail)
 elif a.tool == 'get':
-    out = M.get_dataset(a.arg)
+    out = M.get_dataset(a.arg, a.detail)
 elif a.tool == 'columns':
     out = M.search_columns(a.arg, None, a.limit)
 elif a.tool == 'joinable':
@@ -32,4 +33,4 @@ elif a.tool == 'connect':
     out = M.connect_variables(a.arg.split(','))
 else:
     sys.exit('unknown tool ' + a.tool)
-print(json.dumps(json.loads(out), indent=1, ensure_ascii=False)[:12000])
+print(json.dumps(json.loads(out), ensure_ascii=False, separators=(',', ':'))[:12000])

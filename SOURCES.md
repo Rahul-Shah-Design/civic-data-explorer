@@ -20,9 +20,9 @@ Many federal agencies also publish into data.gov, so before harvesting a new sou
   - [x] Pennsylvania (data.pa.gov)
   - [x] Colorado (data.colorado.gov)
   - [x] Montgomery County, MD (data.montgomerycountymd.gov)
-  - [ ] San Francisco: only 4 datasets returned; portal appears to have moved
-  - [ ] Seattle: 0 returned; portal appears to have moved
-  - [ ] Austin: 0 returned; portal appears to have moved
+  - [ ] San Francisco: moved to data.sf.gov; the Discovery API still lists only 4 datasets there, so skipped for now
+  - [x] Seattle: moved to cos-data.seattle.gov (148 datasets)
+  - [x] Austin: moved to datahub.austintexas.gov (670 datasets)
 
 ## Next: local and state portals
 

@@ -10,10 +10,15 @@ src, dst = sys.argv[1], sys.argv[2]
 COL = re.compile(r'^(measure|measure_?name|measuredesc|short_question_text|indicator|indicator_?name|question|topic|category|'
                  r'cause|cause_?name|condition|disease|outcome|response|metric|variable|offense|offense_?description|'
                  r'description|type|incident_?type|complaint_?type|violation_?description|program)$', re.I)
+import os
+done = set()
+for f_ in (dst, os.path.join(os.path.dirname(dst), 'socrata_values.jsonl')):
+    if os.path.exists(f_):
+        done |= {json.loads(l)['socrata_id'] for l in open(f_)}
 jobs = []
 for line in open(src):
     r = json.loads(line)
-    if not r.get('socrata_id') or not r.get('columns'):
+    if not r.get('socrata_id') or not r.get('columns') or r['socrata_id'] in done:
         continue
     cols = [c['field'] for c in r['columns'] if COL.match(c.get('field') or '') and (c.get('type') or 'text').lower() == 'text'][:3]
     if cols:
@@ -37,7 +42,7 @@ def fetch(job):
     return sid, out
 
 ok = 0
-with open(dst, 'w') as f, cf.ThreadPoolExecutor(6) as ex:
+with open(dst, 'a') as f, cf.ThreadPoolExecutor(6) as ex:
     for sid, out in ex.map(fetch, jobs):
         f.write(json.dumps({'socrata_id': sid, 'values': out}) + '\n')
         ok += any(k != '_errors' for k in out)

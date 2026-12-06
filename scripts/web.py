@@ -32,12 +32,12 @@ def page():
 @app.get('/api/search')
 def api_search(q: str, state: str | None = None, level: str | None = None,
                year_from: int | None = None, year_to: int | None = None, n: int = Query(10, ge=1, le=30)):
-    return JSONResponse(json.loads(M.search_datasets(q, state, level, year_from, year_to, n)))
+    return JSONResponse(json.loads(M.search_datasets(q, state, level, year_from, year_to, n, detail=True)))
 
 
 @app.get('/api/dataset/{id:path}')
 def api_dataset(id: str):
-    return JSONResponse(json.loads(M.get_dataset(id)))
+    return JSONResponse(json.loads(M.get_dataset(id, detail=True)))
 
 
 @app.get('/api/columns')

@@ -326,6 +326,10 @@ def pair_variables(db, ids):
                    'rollup': 'Aggregate from %s to %s first (sum counts; for rates, weight by population)' % (finer, best)}
         if v['kind'] == 'value':
             how['filter'] = 'Keep only rows where the category is "%s"' % v['label'][:80]
+            d = json.loads(db.execute('SELECT doc FROM records WHERE rowid = ?', (v['rec'],)).fetchone()[0])
+            vals = ' '.join(d.get('contains') or []).lower()
+            if 'crude' in vals and 'age-adjusted' in vals:
+                how['filter'] += '; also pick ONE value type (age-adjusted is better for comparing places, or crude), or each place appears twice'
         card['how'] = how
         y = (card['dataset']['years'] or '')
         m = re.findall(r'\d{4}', y)

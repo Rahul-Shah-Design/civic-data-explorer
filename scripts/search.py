@@ -28,7 +28,7 @@ CITIES = {'new york city':'NY','nyc':'NY','new york':'NY','chicago':'IL','los an
  'columbus':'OH','cleveland':'OH','atlanta':'GA','miami':'FL','phoenix':'AZ','new orleans':'LA','washington dc':'DC','dc':'DC'}
 NAME_OF = {v: k.title() for k, v in STATES.items()}
 GEO_WORDS = [('tract', r'\btracts?\b|\bneighborhoods?\b'), ('block group', r'\bblock groups?\b'), ('zip code', r'\bzip( ?codes?)?\b'),
-             ('county', r'\bcount(y|ies)\b'), ('city', r'\bcit(y|ies)\b|\bmunicipal'), ('school district', r'\bschool districts?\b'),
+             ('county', r'\bcount(y|ies)\b'), ('city', r'\bby cit(y|ies)\b|\beach city\b|\bcity[- ]level\b|\bcities\b|\bmunicipalities\b'), ('school district', r'\bschool districts?\b'),
              ('state', r'\bby state\b|\beach state\b|\bstates\b'), ('address / point', r'\blocations?\b|\baddresses\b|\bnear\b')]
 STOP = set('a an the in of by for to and or on at with from is are was what which where who how many much do does did my our me i '
            'data dataset datasets find show get about any there since after before between per rates rate level each'.split())
@@ -110,7 +110,9 @@ def fit_check(r, query, p):
     else:
         fit['topic'] = ['maybe', 'similar in meaning only']
     lv = r.get('geo_levels') or []
-    if p.get('geo'):
+    if p.get('geo') == 'city' and re.match(r'(city|town|village) of', (r.get('publisher') or '').lower()):
+        fit['geography'] = ['yes', 'published by the city itself']
+    elif p.get('geo'):
         fit['geography'] = ['yes', '%s level' % p['geo']] if p['geo'] in lv else (['no', 'has %s level, not %s' % (', '.join(lv[:3]), p['geo'])] if lv else ['unknown', 'level not stated'])
     else:
         fit['geography'] = ['info', ', '.join(lv[:4]) + ' level' if lv else 'level not stated']
@@ -131,7 +133,7 @@ def fit_check(r, query, p):
 
 def parse(q):
     l = ' ' + q.lower() + ' '
-    p = {'state': None, 'place': None, 'years': None, 'geo': None, 'map': bool(re.search(r'\bmaps?\b|boundar|shapefile|gis\b', l))}
+    p = {'state': None, 'place': None, 'years': None, 'geo': None, 'county': None, 'map': bool(re.search(r'\bmaps?\b|boundar|shapefile|gis\b', l))}
     for c, st in sorted(CITIES.items(), key=lambda x: -len(x[0])):
         if re.search(r'\b' + re.escape(c) + r'\b', l):
             p['state'], p['place'] = st, c.title(); break
@@ -150,8 +152,20 @@ def parse(q):
     if r: p['years'] = (int(r.group(1)), int(r.group(2)))
     elif m: p['years'] = (int(m.group(2)), 2026)
     elif one: p['years'] = (int(one.group(1)), int(one.group(1)))
+    NOT_NAME = {'my', 'each', 'every', 'the', 'by', 'per', 'which', 'what', 'any', 'all', 'a', 'one', 'your', 'our', 'this', 'that', 'same', 'and', 'or', 'level'}
+    geo_text = l
+    m = re.search(r"\b([a-z][a-z.'-]+(?: [a-z][a-z.'-]+)?) county\b", l)
+    if m:
+        w = m.group(1).split()
+        if w[0] in ('in', 'of', 'for', 'the', 'at', 'from'):
+            w = w[1:]
+        if len(w) == 2 and w[0] not in ('st.', 'st', 'saint', 'san', 'santa', 'los', 'el', 'de', 'la', 'new', 'prince', 'king', 'queen', 'fond', 'du', 'palm', 'miami-dade', 'salt', 'baton', 'fort', 'des'):
+            w = w[-1:]  # 'parcels lake county' -> 'lake'; keep real two-word names like 'prince george's'
+        if w and w[-1] not in NOT_NAME:
+            p['county'] = ' '.join(w)
+            geo_text = l.replace(p['county'] + ' county', ' ')  # a named county is a place, not a request for county-level data
     for lvl, rx in GEO_WORDS:
-        if re.search(rx, l):
+        if re.search(rx, geo_text):
             p['geo'] = lvl; break
     return p
 
@@ -268,6 +282,12 @@ def search(db, q, n=10, mode='hybrid', model=None, overrides=None):
                 score *= 1.5; why.append('specific to ' + (p['place'] or p['state']))
             elif 'US' in st:
                 why.append('covers all states')
+        if p.get('county'):
+            blob = ' '.join([r.get('display_title') or '', r.get('publisher') or '', (r.get('description') or '')[:300]]).lower()
+            if (p['county'] + ' county') in blob:
+                score *= 1.6; why.append('about %s County' % p['county'].title())
+            elif re.search(r'\b[a-z]+ county\b', (r.get('display_title') or '').lower() + ' ' + (r.get('publisher') or '').lower()):
+                score *= 0.6  # about a different county
         cy = r.get('coverage_years') or [None, None]
         if p['years'] and cy[1] and cy[1] < p['years'][0]:
             hidden += 1; continue

@@ -81,8 +81,21 @@ def _compact(r, why, query='', p=None):
 
 
 @server.tool()
+def _slim(c):
+    """Short form of a result for agents: everything needed to choose, nothing else."""
+    fit = c.get('fit') or {}
+    marks = {'yes': 'yes', 'no': 'NO', 'likely': 'likely', 'maybe': '?', 'unknown': '?', 'info': ''}
+    fit_s = '; '.join('%s: %s%s' % (k, (marks.get(v[0], '') + ' ') if marks.get(v[0]) else '', v[1]) for k, v in fit.items())
+    out = {'id': c['id'], 'title': c['title'], 'publisher': c.get('publisher'), 'kind': c.get('kind'), 'fit': fit_s}
+    if c.get('contains'):
+        out['inside'] = c['contains'][:3]
+    if c.get('note'):
+        out['note'] = c['note']
+    return out
+
+
 def search_datasets(query: str, state: str | None = None, level: str | None = None,
-                    year_from: int | None = None, year_to: int | None = None, limit: int = 5) -> str:
+                    year_from: int | None = None, year_to: int | None = None, limit: int = 5, detail: bool = False) -> str:
     """Find US public datasets that can answer a question, in plain language.
 
     Args:
@@ -95,6 +108,9 @@ def search_datasets(query: str, state: str | None = None, level: str | None = No
         year_from: Earliest year the data should cover.
         year_to: Latest year the data should cover.
         limit: Number of results, 1 to 20 (default 5).
+        detail: false (default) returns a short form per result: id, title, publisher, kind, a one-line fit
+            summary (topic, geography, place, time, access) and up to 3 values found inside the data.
+            true adds levels, years, freshness, access lists and match reasons.
 
     Returns JSON: what the query was understood as, how many results filters removed, and ranked results
     with coverage, freshness, access type, why each matched, a 'kind' (survey estimates, administrative records,
@@ -117,14 +133,32 @@ def search_datasets(query: str, state: str | None = None, level: str | None = No
     }
     if inside:
         res['found_inside_data'] = [_compact(h['record'], h['why'], query, p) for h in inside]
+    if not detail:
+        res['results'] = [_slim(c) for c in res['results']]
+        if res.get('found_inside_data'):
+            res['found_inside_data'] = [_slim(c) for c in res['found_inside_data']]
+        if not res['hidden_by_filters']:
+            res.pop('hidden_by_filters')
     if not hits:
         res['note'] = 'No matching datasets. Try broader words, drop a filter, or tell the user none was found.'
     return json.dumps(res, ensure_ascii=False)
 
 
 @server.tool()
-def get_dataset(id: str) -> str:
-    """Full details for one dataset from search_datasets: description, coverage, columns, links and caveats.
+def _long_format_warning(r):
+    """Long-format health data often repeats each row per value type (crude vs age-adjusted, percent vs count)."""
+    cols = {(c.get('field') or '').lower() for c in (r.get('columns') or [])}
+    vals = ' '.join(r.get('contains') or []).lower()
+    typecol = next((c for c in cols if re.fullmatch(r'data_?value_?type(id)?|datavaluetype(id)?|value_?type|measure_?type|stat_?type|estimate_?type', c)), None)
+    if typecol or ('crude' in vals and 'age-adjusted' in vals):
+        return ('Rows repeat for each value type (e.g. crude vs age-adjusted%s). Filter on %s before joining or summing, '
+                'or every place appears more than once.' % (', percent vs count' if 'number' in vals or 'count' in vals else '', ('`%s`' % typecol) if typecol else 'the value-type column'))
+    return None
+
+
+def get_dataset(id: str, detail: bool = False) -> str:
+    """Details for one dataset from search_datasets: description, coverage, columns, links and caveats.
+    detail=false (default) trims to the first 25 columns and 2 sample rows; detail=true returns everything.
 
     Args:
         id: The id from a search_datasets result, e.g. "dg:places-local-data-for-better-health-county-data".
@@ -167,8 +201,18 @@ def get_dataset(id: str) -> str:
             'Documents only (PDF or web page); may not contain downloadable data.' if 'documents_only' in (r.get('access') or []) else None,
             'Not updated in 3+ years.' if r.get('freshness') == 'stale' else None,
             'Census API: data values are fetched per variable from the API.' if r['source'] == 'census' else None,
+            _long_format_warning(r),
         ] if c] or None,
     }
+    if not detail:
+        out['description'] = (out.get('description') or '')[:600]
+        out['columns'] = [{'field': c.get('field'), **({'name': c['name']} if c.get('name') and c.get('name') != c.get('field') else {}),
+                           **({'about': c['description'][:90]} if c.get('description') else {})} for c in (out.get('columns') or [])[:25]] or None
+        out['more_columns'] = max(0, len(r.get('columns') or []) - 25) or None
+        out['sample_rows'] = [{k: (str(v)[:40]) for k, v in list(row.items())[:12]} for row in (out.get('sample_rows') or [])[:2]] or None
+        out['contains'] = (out.get('contains') or [])[:12] or None
+        for k in ('provenance', 'census_products', 'example_files'):
+            out.pop(k, None)
     return json.dumps({k: v for k, v in out.items() if v not in (None, [], {})}, ensure_ascii=False)
 
 
